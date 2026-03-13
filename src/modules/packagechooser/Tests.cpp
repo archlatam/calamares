@@ -45,20 +45,15 @@ PackageChooserTests::testAppData()
     // Path from the build-dir and from the running-the-test varies,
     // for in-source build, for build/, and for tests-in-build/,
     // so look in multiple places.
-    //
-    // CMake adds SOURCE_DIRECTORY as a compile-time definition.
-    const QString appdataBaseName( "io.calamares.calamares.appdata.xml" );
-    QString appdataName;
-    for ( const auto& prefix : QStringList { SOURCE_DIRECTORY, "", "../", "../../../", "../../../../" } )
+    QString appdataName( "io.calamares.calamares.appdata.xml" );
+    for ( const auto& prefix : QStringList { "", "../", "../../../", "../../../../" } )
     {
-        const auto candidate = prefix + appdataBaseName;
-        if ( QFile::exists( candidate ) )
+        if ( QFile::exists( prefix + appdataName ) )
         {
-            appdataName = candidate;
+            appdataName = prefix + appdataName;
             break;
         }
     }
-    QVERIFY( !appdataName.isEmpty() );
     QVERIFY( QFile::exists( appdataName ) );
 
     QVariantMap m;

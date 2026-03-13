@@ -1,218 +1,318 @@
-# Example configuration with groups and packages, taken from Chakra Linux.
-#
-# SPDX-FileCopyrightText: no
-# SPDX-License-Identifier: CC0-1.0
-#
-# This example is rather limited. See `netinstall.conf` for full documentation
-# on the configuration format. The module configuration file `netinstall.conf`
-# **may** contain the package-list, but that is only useful for static
-# package-lists. If you are updating the package lists or changing the package
-# offerings, an online `netinstall.yaml` is the way to go; or you can put the
-# `netinstall.yaml` on the installation media and modify that, while keeping
-# your Calamares configuration constant.
-#
-# Which approach works depends on what you want to offer and how your
-# ISO-image toolchain works.
-- name: "Default"
-  description: "Default group"
+- name: "Core Base System"
+  description: "needed Core packages"
   hidden: true
+  selected: true
+  critical: true
+  packages:
+    - archlinux-keyring
+    - linux
+    - linux-headers
+- name: "Bootloader"
+  description: "Select your bootloader"
+  hidden: true
+  selected: true
+  critical: true
+  subgroups:
+    - name: "GRUB"
+      description: "GRUB - Most widely used boot manager"
+      selected: true
+      packages:
+        - grub
+    - name: "rEFInd"
+      description: "rEFInd - For Mac and multi-boot"
+      selected: false
+      packages:
+        - refind
+    - name: "systemd-boot"
+      description: "systemd-boot - Simple EFI boot manager"
+      selected: false
+      packages:
+        - systemd-boot
+    - name: "Limine"
+      description: "Limine - Modern multiprotocol bootloader"
+      selected: false
+      packages:
+        - limine
+
+- name: "Core Packages"
+  description: "needed Core packages"
+  hidden: false
+  selected: true
+  critical: true
+  packages:
+    - core-wallpapers
+    - core-icons
+    - core-skel-kde
+- name: "Base-devel + Common packages"
+  description: "Recommended. Don't change unless you know what you're doing (generic)."
+  hidden: false
+  selected: true
+  critical: true
+  subgroups:
+    - name: "X-system"
+      description: "Default X-system"
+      selected: true
+      packages:
+        - libwnck3
+        - mesa-utils
+        - xf86-input-libinput
+        - xorg-xdpyinfo
+        - xorg-server
+        - xorg-xinit
+        - xorg-xinput
+        - xorg-xkill
+        - xorg-xrandr
+    - name: "Network"
+      description: "Network apps drivers and tools"
+      selected: true
+      packages:
+        - dhclient
+        - dnsmasq
+        - dnsutils
+        - ethtool
+        - iwd
+        - modemmanager
+        - networkmanager
+        - networkmanager-openvpn
+        - nss-mdns
+        - usb_modeswitch
+        - wpa_supplicant
+        - wireless-regdb
+        - xl2tpd
+    - name: "firewall"
+      description: "Firewall support"
+      selected: true
+      packages:
+        - ufw
+    - name: "bluetooth"
+      description: "Bluetooth support"
+      selected: false
+      packages:
+        - bluez
+        - bluez-hid2hci
+        - bluez-libs
+        - bluez-utils
+    - name: "packages management"
+      description: "Packages tools"
+      selected: false
+      packages:
+        - pacman-contrib
+        - pkgfile
+        - rebuild-detector
+        - reflector
+        - paru
+        - octopi
+    - name: "desktop integration"
+      description: "Useful helper tools and libs for desktop usage"
+      selected: true
+      packages:
+        - accountsservice
+        - bash-completion
+        - ffmpegthumbnailer
+        - gst-libav
+        - gst-plugin-pipewire
+        - gst-plugins-bad
+        - gst-plugins-ugly
+        - libdvdcss
+        - libgsf
+        - libopenraw
+        - mlocate
+        - poppler-glib
+        - xdg-user-dirs
+        - xdg-utils
+    - name: "filesystem"
+      description: "Filesystem tools and apps"
+      selected: true
+      packages:
+        - efitools
+        - haveged
+        - nfs-utils
+        - nilfs-utils
+        - ntp
+        - smartmontools
+        - unrar
+        - unzip
+        - xz
+    - name: "fonts"
+      description: "Core font selection"
+      selected: false
+      packages:
+        - adobe-source-han-sans-cn-fonts
+        - adobe-source-han-sans-jp-fonts
+        - adobe-source-han-sans-kr-fonts
+        - awesome-terminal-fonts
+        - noto-fonts-emoji
+        - noto-color-emoji-fontconfig
+        - cantarell-fonts
+        - freetype2
+        - noto-fonts
+        - opendesktop-fonts
+        - ttf-bitstream-vera
+        - ttf-dejavu
+        - ttf-liberation
+        - ttf-opensans
+        - ttf-meslo-nerd
+        - noto-fonts-cjk
+    - name: "audio"
+      description: "Audio handling tools apps and libs"
+      selected: true
+      packages:
+        - alsa-firmware
+        - alsa-plugins
+        - alsa-utils
+        - pavucontrol
+        - pipewire-pulse
+        - wireplumber
+        - pipewire-alsa
+        - rtkit
+    - name: "hardware"
+      description: "Hardware support libs and firmware"
+      selected: true
+      packages:
+        - dmidecode
+        - dmraid
+        - hdparm
+        - hwdetect
+        - lsscsi
+        - mtools
+        - sg3_utils
+        - sof-firmware
+        - linux-firmware
+    - name: "power"
+      description: "Powermanagement support"
+      selected: false
+      packages:
+        - cpupower
+        - power-profiles-daemon
+        - upower
+    - name: "Some applications selection"
+      description: "General tools and applications"
+      selected: false
+      packages:
+        - alacritty
+        - btop
+        - duf
+        - findutils
+        - fsarchiver
+        - git
+        - glances
+        - hwinfo
+        - inxi
+        - meld
+        - nano-syntax-highlighting
+        - fastfetch
+        - pv
+        - python-defusedxml
+        - python-packaging
+        - rsync
+        - sed
+        - vi
+        - wget
+        - ripgrep
+        - micro
+        - nano
+        - vim
+        - openssh
+- name: "KDE-Desktop"
+  description: "KDE-Plasma Desktop - Simple by default, powerful when needed."
+  hidden: false
+  selected: true
+  critical: true
+  packages:
+    - ark
+    - bluedevil
+    - breeze-gtk
+    - dolphin
+    - egl-wayland
+    - fastfetch
+    - ffmpegthumbs
+    - filelight
+    - fwupd
+    - gwenview
+    - haruna
+    - kate
+    - kcalc
+    - kde-gtk-config
+    - kdeconnect
+    - kdegraphics-thumbnailers
+    - kdeplasma-addons
+    - kdialog
+    - kinfocenter
+    - kio-admin
+    - konsole
+    - kscreen
+    - kwallet-pam
+    - kwalletmanager
+    - partitionmanager
+    - phonon-qt6-vlc
+    - plasma-browser-integration
+    - plasma-desktop
+    - plasma-firewall
+    - plasma-integration
+    - plasma-nm
+    - plasma-pa
+    - plasma-systemmonitor
+    - plasma-thunderbolt
+    - plasma-workspace
+    - plymouth
+    - plymouth-kcm
+    - plymouth-theme-core
+    - powerdevil
+    - qt6-wayland
+    - plasma-login-manager
+    - spectacle
+    - xdg-desktop-portal
+    - xdg-desktop-portal-kde
+    - xsettingsd
+- name: "CPU specific Microcode update packages"
+  description: "Microcode update image for AMD and Intel CPU"
+  hidden: false
+  selected: false
+  critical: true
+  packages:
+    - amd-ucode
+    - intel-ucode
+- name: "Drivers NVIDIA"
+  description: " driver NVIDIA."
+  expanded: false
+  selected: false
+  packages:
+    - nvidia
+    - nvidia-utils
+    - nvidia-settings
+- name: "Firefox and language package"
+  description: "Add firefox and language pack if possible"
+  hidden: false
   selected: true
   critical: false
   packages:
-    - base
-    - chakra-live-skel
-    - cdemu-client
-    - lsb-release
-    - avahi
-    - grub
-    # disk utils
-    - dosfstools
-    - e2fsprogs
-    - fuse
-    - gptfdisk
-    - jfsutils
-    - ntfs-3g
-    - reiserfsprogs
-    - xfsprogs
-    # power
-    - acpi_call
-    - pmtools
-    # network
-    - dnsutils
-    - iputils
-    - netcfg
-    - xinetd
-    # firmwares
-    - alsa-firmware
-    - linux-firmware
-    # sound
-    - alsa-lib
-    - alsa-utils
-    - gstreamer
-    - gst-plugins-good
-    - gst-plugins-bad
-    - libao
-    - libcanberra-gstreamer
-    - libcanberra-pulse
-    - pulseaudio
-    - pulseaudio-alsa
-    # tools
-    - bash-completion
-    - hwinfo
-    - lsof
-    - man-db
-    - mlocate
-    - nano
-    - openssh
-    - sudo
-    - vim
-    - zsh # :D
-    # archivers
-    - p7zip
-    - unarj
-    - unrar
-    - unzip
-    - zip
-    # xorg base
-    - xorg
-    - xorg-apps
-    - xorg-fonts-alias
-    - xorg-fonts-encodings
-    - xorg-fonts-misc
-    - xorg-res-utils
-    - xorg-server
-    - xorg-server-utils
-    - xorg-xauth
-    - xorg-xinit
-    - xorg-xkb-utils
-    # xorg video drivers
-    - xf86-video-apm
-    - xf86-video-ark
-    - xf86-video-ati
-    - xf86-video-chips
-    - xf86-video-cirrus
-    - xf86-video-glint
-    - xf86-video-i128
-    - xf86-video-i740
-    - xf86-video-intel
-    - xf86-video-mach64
-    - xf86-video-mga
-    - xf86-video-neomagic
-    - xf86-video-nouveau
-    - xf86-video-nv
-    - xf86-video-openchrome
-    - xf86-video-r128
-    - xf86-video-rendition
-    - xf86-video-s3
-    - xf86-video-s3virge
-    - xf86-video-savage
-    - xf86-video-siliconmotion
-    - xf86-video-sisusb
-    - xf86-video-tdfx
-    - xf86-video-trident
-    - xf86-video-tseng
-    - xf86-video-v4l
-    - xf86-video-vesa
-    - xf86-video-voodoo
-    - mesa-libgl
-    # xorg input drivers
-    - xf86-input-synaptics
-    - xf86-input-wacom
-    - xf86-input-evdev
-    - xf86-input-keyboard
-    - xf86-input-mouse
-    # fonts
-    - terminus-font
-    - ttf-dejavu
-    - ttf-liberation
-    - wqy-microhei
-    - xorg-fonts-100dpi
-    - xorg-fonts-75dpi
-    - xorg-fonts-cyrillic
-    # additional stuff that needs xorg
-    - hicolor-icon-theme
-    # kde
-    - chakra-common
-    - qt
-    - kde-baseapps
-    - kde-baseapps-dolphin
-    - kde-baseapps-konsole
-    - kde-runtime
-    - kde-workspace
-    - kdelibs
-    - kdepimlibs
-    - kdemultimedia-kmix
-    - oxygen-icons
-    - phonon-backend-gstreamer
-    # chakra theme (including kapudan options)
-    - chakra-wallpapers-dharma
-    - chakra-wallpapers-curie
-    - chakra-wallpapers-descartes
-    - grub2-themes-sirius
-    - kapudan-kde-themes-caledonia
-    - kde-kdm-themes-sirius
-    - kde-ksplash-themes-sirius
-    - kde-plasma-themes-caledonia
-    - python2-imaging
-    - python2-v4l2capture
-    - python2-xlib
-    - caledonia-colors
-    - yakuake-themes-ronak
-    # kde (everything else)
-    - kdeadmin-kcron
-    - kdeadmin-kuser
-    - kdeplasma-addons-applets-icontasks
-    - kdesdk-kate
-    - kdeutils-ark
-    - kdeutils-kgpg
-    - kdeutils-sweeper
-    # kde network
-    - kdeplasma-applets-plasma-nm
-    - networkmanager-dispatcher-ntpd
-    - kcm-ufw
-    # applications
-    - rekonq
-    - yakuake
-    # enable systemd-units
-    - chakra-init-live
-    # overlay pkgs
-    - partitionmanager
-    - octopi-notifier
-    - kapudan
-- name: "Wireless"
-  description: "Tools for wireless connections"
-  critical: false
+    - firefox
+- name: "Printing-Support"
+  description: "Support for printing (Cups)"
+  hidden: false
+  selected: false
+  critical: true
   packages:
-    - crda
-    - ndiswrapper
-    - usb-modeswitch
-    - wireless-regdb
-    - wireless_tools
-    - wpa_supplicant
-- name: "CCR"
-  description: "Tools for the Chakra Community Repository"
+    - cups
+    - cups-filters
+    - cups-pdf
+    - foomatic-db
+    - foomatic-db-engine
+    - foomatic-db-gutenprint-ppds
+    - foomatic-db-nonfree
+    - foomatic-db-nonfree-ppds
+    - foomatic-db-ppds
+    - ghostscript
+    - gsfonts
+    - gutenprint
+    - splix
+    - system-config-printer
+- name: "Accessibility Tools"
+  description: "Screen reader and mouse tweaks (impaired vision)"
+  hidden: false
+  selected: false
+  critical: true
   packages:
-    - ccr
-    - base-devel
-- name: "Graphics"
-  description: "Applications to work with graphics"
-  packages:
-    - kdegraphics-gwenview
-    - kdegraphics-kamera
-    - kdegraphics-kcolorchooser
-    - kdegraphics-kgamma
-    - kdegraphics-kolourpaint
-    - kdegraphics-kruler
-    - kdegraphics-ksaneplugin
-    - kdegraphics-ksnapshot
-    - kdegraphics-libkdcraw
-    - kdegraphics-libkexiv2
-    - kdegraphics-libkipi
-    - kdegraphics-libksane
-    - kdegraphics-mobipocket
-    - kdegraphics-okular
-    - kdegraphics-strigi-analyzer
-    - kdegraphics-svgpart
-    - kdegraphics-thumbnailers
-    - imagemagick
-
+    - espeak-ng
+    - mousetweaks
+    - orca
