@@ -17,6 +17,7 @@
 #include "core/BootLoaderModel.h"
 #include "core/DeviceModel.h"
 #include "core/PartitionCoreModule.h"
+#include "core/PartitionInfo.h"
 #include "gui/ChoicePage.h"
 #include "gui/PartitionBarsView.h"
 #include "gui/PartitionLabelsView.h"
@@ -480,6 +481,44 @@ listItem( QString s )
 }
 
 static bool
+shouldWarnForBiosGrub( const PartitionCoreModule* core )
+{
+    if ( PartUtils::isEfiSystem() )
+    {
+        return false;
+    }
+
+    const QString biosFlagName = PartitionTable::flagName( KPM_PARTITION_FLAG( BiosGrub ) );
+
+    auto [ r, device ] = core->bootLoaderModel()->findBootLoader( core->bootLoaderInstallPath() );
+    Q_UNUSED( r );
+    if ( device )
+    {
+        auto* table = device->partitionTable();
+        cDebug() << "Found device for bootloader" << device->deviceNode();
+        if ( table && KPMHelpers::isMSDOSPartition( table->type() ) )
+        {
+            Partition* boot_p = core->findPartitionByMountPoint( "/boot" );
+            if ( boot_p )
+            {
+                if ( ( PartitionInfo::flags(boot_p) ) & KPM_PARTITION_FLAG( BiosGrub ) )
+                {
+                    cDebug() << Logger::SubEntry << "Partition" << boot_p->devicePath() << boot_p->partitionPath()
+                             << "is a suitable" << biosFlagName << "partition";
+                    return true;
+                }
+            }
+        }
+        cDebug() << Logger::SubEntry << "No suitable partition for" << biosFlagName << "found";
+    }
+    else
+    {
+        cDebug() << "Found no device for" << core->bootLoaderInstallPath();
+    }
+    return false;
+}
+
+static bool
 shouldWarnForGPTOnBIOS( const PartitionCoreModule* core )
 {
     if ( PartUtils::isEfiSystem() )
@@ -503,7 +542,7 @@ shouldWarnForGPTOnBIOS( const PartitionCoreModule* core )
                 using Calamares::Units::operator""_MiB;
                 if ( ( partition->activeFlags() & KPM_PARTITION_FLAG( BiosGrub ) )
                      && ( partition->fileSystem().type() == FileSystem::Unformatted )
-                     && ( partition->capacity() >= 8_MiB ) )
+                     && ( partition->capacity() >= 1_MiB ) )
                 {
                     cDebug() << Logger::SubEntry << "Partition" << partition->devicePath() << partition->partitionPath()
                              << "is a suitable" << biosFlagName << "partition";
@@ -795,7 +834,10 @@ PartitionViewStep::onLeave()
 
             cDebug() << "device: BIOS";
 
-            if ( shouldWarnForGPTOnBIOS( m_core ) )
+            Calamares::GlobalStorage* gs = Calamares::JobQueue::instance()->globalStorage();
+            const auto bootloader = gs->value( "packagechooser_bootloader" ).toString();
+
+            if ( bootloader == "grub" && shouldWarnForGPTOnBIOS( m_core ) )
             {
                 const QString biosFlagName = PartitionTable::flagName( KPM_PARTITION_FLAG( BiosGrub ) );
                 QString message = tr( "Option to use GPT on BIOS" );
@@ -814,6 +856,22 @@ PartitionViewStep::onLeave()
 
                 QMessageBox mb(
                     QMessageBox::Information, message, description, QMessageBox::Ok, m_manualPartitionPage );
+                Calamares::fixButtonLabels( &mb );
+                mb.exec();
+            }
+
+            if ( bootloader == "limine" && shouldWarnForBiosGrub( m_core ) )
+            {
+                const QString biosFlagName = PartitionTable::flagName( KPM_PARTITION_FLAG( BiosGrub ) );
+                QString message = tr( "Detected bios-grub flag on boot partition" );
+                QString description = tr( "You specified %1 flag on our boot partition, "
+                                         "which when used on MBR systems together with Limine bootloader, "
+                                         "results in a broken installation.<br/><br/>"
+                                         "Please go back and remove the %1 flag.")
+                                          .arg( biosFlagName );
+
+                QMessageBox mb(
+                    QMessageBox::Critical, message, description, QMessageBox::Ok, m_manualPartitionPage );
                 Calamares::fixButtonLabels( &mb );
                 mb.exec();
             }
