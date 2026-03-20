@@ -64,6 +64,35 @@ class ConfigController:
         )
         return output[0].strip()
 
+    def mark_orphans_as_explicit(self) -> None:
+        libcalamares.utils.debug(
+            "Marking orphaned packages as explicit in installed system..."
+        )
+        target_env_call([
+            "sh", "-c",
+            "orphans=$(pacman -Qdtq); "
+            "if [ -n \"$orphans\" ]; then pacman -D --asexplicit $orphans; fi"
+        ])
+        libcalamares.utils.debug("Package marking completed.")
+
+    def handle_ucode(self):
+        vendor = subprocess.getoutput(
+            "grep -m1 vendor_id /proc/cpuinfo | awk '{print $3}'"
+        ).strip()
+
+        libcalamares.utils.debug(f"Detected CPU vendor: {vendor}")
+
+        if vendor == "AuthenticAMD":
+            target_env_call([
+                "sh", "-c",
+                "pacman -Q intel-ucode && pacman -Rns --noconfirm intel-ucode || true"
+            ])
+        elif vendor == "GenuineIntel":
+            target_env_call([
+                "sh", "-c",
+                "pacman -Q amd-ucode && pacman -Rns --noconfirm amd-ucode || true"
+            ])
+
     def is_btrfs_root(self) -> bool:
         partitions = libcalamares.globalstorage.value("partitions")
 
@@ -76,12 +105,47 @@ class ConfigController:
 
         return False
 
+    def is_bios(self) -> bool:
+        """ Retorna True si el sistema es BIOS Legacy, False si es UEFI """
+        return not exists("/sys/firmware/efi")
+
+    def fix_limine(self):
+        # Solo ejecutar si es BIOS Legacy
+        if self.is_bios():
+            libcalamares.utils.debug("Sistema BIOS detectado. Aplicando fix de Limine...")
+            
+            # 1. Eliminar el antiguo
+            target_env_call([
+                "sh", "-c",
+                "pacman -R --noconfirm limine-entry-tool || true"
+            ])
+
+            # 2. Instalar el hook con elección automática de proveedor (Java)
+            target_env_call([
+                "sh", "-c",
+                "echo 1 | pacman -S --noconfirm --needed limine-mkinitcpio-hook"
+            ])
+            
+            # 3. Regenerar initramfs para disparar la creación del limine.conf
+            libcalamares.utils.debug("Generando archivos de arranque para BIOS...")
+            target_env_call(["mkinitcpio", "-P"])
+        else:
+            libcalamares.utils.debug("Sistema UEFI detectado. Saltando fix de Limine BIOS.")
+
     def run(self) -> None:
-        self.init_keyring()
-        self.populate_keyring()
+        # self.init_keyring()
+        # self.populate_keyring()
+
+        self.fix_limine()
+
+        # --- Microcode ---
+        # self.handle_ucode()
 
         # Kill gpg-agent
-        self.terminate('gpg-agent')
+        # self.terminate('gpg-agent')
+
+        # Mark orphan packages
+        # self.mark_orphans_as_explicit()
 
         # --- Snapper config ---
         if self.is_btrfs_root():
@@ -96,7 +160,6 @@ class ConfigController:
 
                 if exists(join(self.root, "usr/bin/grub-btrfsd")):
                     target_env_call(["systemctl", "enable", "grub-btrfsd.service"])
-
         else:
             libcalamares.utils.debug(
                 "Non-Btrfs filesystem detected. Removing Snapper stack..."
