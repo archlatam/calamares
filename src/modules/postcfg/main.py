@@ -64,41 +64,6 @@ class ConfigController:
         )
         return output[0].strip()
 
-    def mark_orphans_as_explicit(self) -> None:
-        libcalamares.utils.debug(
-            "Marking orphaned packages as explicit in installed system..."
-        )
-        target_env_call([
-            "sh", "-c",
-            "orphans=$(pacman -Qdtq); "
-            "if [ -n \"$orphans\" ]; then pacman -D --asexplicit $orphans; fi"
-        ])
-        libcalamares.utils.debug("Package marking completed.")
-
-    # ---------------------------------------------------------
-    # MICROCODE FIX
-    # ---------------------------------------------------------
-    def handle_ucode(self):
-        vendor = subprocess.getoutput(
-            "grep -m1 vendor_id /proc/cpuinfo | awk '{print $3}'"
-        ).strip()
-
-        libcalamares.utils.debug(f"Detected CPU vendor: {vendor}")
-
-        if vendor == "AuthenticAMD":
-            target_env_call([
-                "sh", "-c",
-                "pacman -Q intel-ucode && pacman -Rns --noconfirm intel-ucode || true"
-            ])
-        elif vendor == "GenuineIntel":
-            target_env_call([
-                "sh", "-c",
-                "pacman -Q amd-ucode && pacman -Rns --noconfirm amd-ucode || true"
-            ])
-
-    # ---------------------------------------------------------
-    # BTRFS DETECTION
-    # ---------------------------------------------------------
     def is_btrfs_root(self) -> bool:
         partitions = libcalamares.globalstorage.value("partitions")
 
@@ -111,21 +76,12 @@ class ConfigController:
 
         return False
 
-    # ---------------------------------------------------------
-    # MAIN RUN
-    # ---------------------------------------------------------
     def run(self) -> None:
         self.init_keyring()
         self.populate_keyring()
 
-        # --- Microcode ---
-        self.handle_ucode()
-
         # Kill gpg-agent
         self.terminate('gpg-agent')
-
-        # Mark orphan packages
-        self.mark_orphans_as_explicit()
 
         # --- Snapper config ---
         if self.is_btrfs_root():
@@ -141,9 +97,6 @@ class ConfigController:
                 if exists(join(self.root, "usr/bin/grub-btrfsd")):
                     target_env_call(["systemctl", "enable", "grub-btrfsd.service"])
 
-                if exists(join(self.root, "usr/bin/limine-snapper-sync")):
-                    libcalamares.utils.debug("Habilitando sincronización de snapshots para Limine...")
-                    target_env_call(["systemctl", "enable", "limine-snapper-sync.service"])
         else:
             libcalamares.utils.debug(
                 "Non-Btrfs filesystem detected. Removing Snapper stack..."
@@ -151,12 +104,6 @@ class ConfigController:
             target_env_call([
                 "sh", "-c",
                 "pacman -Rns --noconfirm snapper snap-pac grub-btrfs inotify-tools 2>/dev/null || true"
-            ])
-            
-            #  Añade limine-snapper-sync a la limpieza si no es Btrfs
-            target_env_call([
-                "sh", "-c",
-                "pacman -Rns --noconfirm limine-snapper-sync 2>/dev/null || true"
             ])
 
         return None

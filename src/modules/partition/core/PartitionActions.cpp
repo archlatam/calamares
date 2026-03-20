@@ -89,7 +89,7 @@ doAutopartition( PartitionCoreModule* core, Device* dev, Choices::AutoPartitionO
     Calamares::GlobalStorage* gs = Calamares::JobQueue::instance()->globalStorage();
 
     const bool isEfi = PartUtils::isEfiSystem();
-    
+
     bool createHybridBootloaderLayout = false;
     if ( gs->contains( "createHybridBootloaderLayout" ) ) {
         createHybridBootloaderLayout = gs->value( "createHybridBootloaderLayout" ).toBool();
