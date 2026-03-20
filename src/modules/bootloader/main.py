@@ -793,7 +793,6 @@ def update_limine_config(efi_directory, installation_root_path, fw_type):
 
         machine_id = get_machine_id(installation_root_path)
         config_file.write(f"comment: machine-id={machine_id}\n")
-        config_file.write(f"/+CoreOS\n")
 
     with open(limine_entry_config_path, 'w') as limine_entry_config:
         limine_entry_config.write(f'ESP_PATH="{efi_directory}"\n')
