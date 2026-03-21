@@ -106,13 +106,13 @@ class ConfigController:
         return False
 
     def is_bios(self) -> bool:
-        """ Retorna True si el sistema es BIOS Legacy, False si es UEFI """
+        """ Returns True if the system is Legacy BIOS, False if it is UEFI """
         return not exists("/sys/firmware/efi")
 
     def fix_limine(self):
         # Solo ejecutar si es BIOS Legacy
         if self.is_bios():
-            libcalamares.utils.debug("Sistema BIOS detectado. Aplicando fix de Limine...")
+            libcalamares.utils.debug("BIOS system detected. Applying Limine fix...")
             
             # 1. Eliminar el antiguo
             target_env_call([
@@ -127,25 +127,14 @@ class ConfigController:
             ])
             
             # 3. Regenerar initramfs para disparar la creación del limine.conf
-            libcalamares.utils.debug("Generando archivos de arranque para BIOS...")
+            libcalamares.utils.debug("Generating boot files for BIOS...")
             target_env_call(["mkinitcpio", "-P"])
         else:
-            libcalamares.utils.debug("Sistema UEFI detectado. Saltando fix de Limine BIOS.")
+            libcalamares.utils.debug("UEFI system detected. Skipping Limine BIOS fix.")
 
     def run(self) -> None:
-        # self.init_keyring()
-        # self.populate_keyring()
 
         self.fix_limine()
-
-        # --- Microcode ---
-        # self.handle_ucode()
-
-        # Kill gpg-agent
-        # self.terminate('gpg-agent')
-
-        # Mark orphan packages
-        # self.mark_orphans_as_explicit()
 
         # --- Snapper config ---
         if self.is_btrfs_root():
