@@ -64,24 +64,6 @@ class ConfigController:
         )
         return output[0].strip()
 
-    def handle_ucode(self):
-        vendor = subprocess.getoutput(
-            "grep -m1 vendor_id /proc/cpuinfo | awk '{print $3}'"
-        ).strip()
-
-        libcalamares.utils.debug(f"Detected CPU vendor: {vendor}")
-
-        if vendor == "AuthenticAMD":
-            target_env_call([
-                "sh", "-c",
-                "pacman -Q intel-ucode && pacman -Rns --noconfirm intel-ucode || true"
-            ])
-        elif vendor == "GenuineIntel":
-            target_env_call([
-                "sh", "-c",
-                "pacman -Q amd-ucode && pacman -Rns --noconfirm amd-ucode || true"
-            ])
-
     def is_bios(self) -> bool:
         """
         Checks if the target system is using BIOS (Legacy) firmware.
@@ -136,7 +118,7 @@ class ConfigController:
 
     def run(self) -> None:
 
-        self.fix_limine()
+        # self.fix_limine()
 
         # --- Snapper config ---
         if self.is_btrfs_root():
