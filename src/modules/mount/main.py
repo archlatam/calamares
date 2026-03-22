@@ -51,7 +51,7 @@ def disk_name_for_partition(partition):
     """
     name = os.path.basename(partition["device"])
 
-    if name.startswith("/dev/mmcblk") or name.startswith("/dev/nvme"):
+    if name.startswith("mmcblk") or name.startswith("nvme"):
         return re.sub("p[0-9]+$", "", name)
 
     return re.sub("[0-9]+$", "", name)
@@ -113,7 +113,11 @@ def get_mount_options(filesystem, mount_options, partition, efi_location = None)
 
     # Append the appropriate options for ssd or hdd if set
     if is_ssd_disk(partition):
-        option_items.extend(options.get("ssdOptions", []))
+        name = os.path.basename(partition["device"])
+        if name.startswith("nvme"):
+            option_items.extend(options.get("nvmeOptions", []))
+        else:
+            option_items.extend(options.get("ssdOptions", []))
     else:
         option_items.extend(options.get("hddOptions", []))
 
@@ -291,6 +295,10 @@ def mount_partition(root_mount_point, partition, partitions, mount_options, moun
             os.makedirs(root_mount_point + os.path.dirname(s["subvolume"]), exist_ok=True)
             subprocess.check_call(["btrfs", "subvolume", "create",
                                    root_mount_point + s["subvolume"]])
+            # Set secure permissions for /root subvolume (750 instead of default 755)
+            if s["mountPoint"] == "/root":
+                os.chmod(root_mount_point + s["subvolume"], 0o750)
+
             if s["mountPoint"] == "/":
                 # insert the root subvolume into global storage
                 libcalamares.globalstorage.insert("btrfsRootSubvolume", s["subvolume"])
