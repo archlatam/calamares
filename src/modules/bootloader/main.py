@@ -765,7 +765,7 @@ def update_limine_config(efi_directory, installation_root_path, fw_type):
         config_file.write("timeout: 5\n")
         config_file.write("default_entry: 2\n")
         if fw_type == "efi":
-            config_file.write("remember_last_entry: yes\n")
+            config_file.write("remember_last_entry: no\n")
         config_file.write("\n")
 
         # Copy splash logo
@@ -780,9 +780,9 @@ def update_limine_config(efi_directory, installation_root_path, fw_type):
                 # limine starts supporting drop-in configuration files.
                 config_file.write("term_palette: 1e1e2e;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4\n")
                 config_file.write("term_palette_bright: 585b70;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4\n")
-                config_file.write("term_background: ffffffff\n")
+                config_file.write("term_background: 1e1e2e\n")
                 config_file.write("term_foreground: cdd6f4\n")
-                config_file.write("term_background_bright: ffffffff\n")
+                config_file.write("term_background_bright: 585b70\n")
                 config_file.write("term_foreground_bright: cdd6f4\n")
                 config_file.write("interface_branding:\n")
                 config_file.write(f"wallpaper: boot():/{os.path.basename(splash_path)}\n\n")
