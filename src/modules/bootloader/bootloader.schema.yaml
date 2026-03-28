@@ -26,3 +26,4 @@ properties:
     installEFIFallback: { type: boolean }
 
     limineSplashLogo: { type: string }
+    limineTheme: { type: string, enum: ["mocha", "macchiato", "frappe", "latte"] }
