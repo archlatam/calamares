@@ -64,12 +64,6 @@ class ConfigController:
         )
         return output[0].strip()
 
-    def is_bios(self) -> bool:
-        """
-        Checks if the target system is using BIOS (Legacy) firmware.
-        """
-        return libcalamares.globalstorage.value("targetFirmware") == "bios"
-
     def is_btrfs_root(self) -> bool:
         """
         Checks if the root partition (/) is formatted with Btrfs.
@@ -85,54 +79,68 @@ class ConfigController:
 
         return False
 
-    def fix_limine(self):
-        """
-        Fixes Limine bootloader configuration specifically for BIOS systems.
-        If GRUB or UEFI is detected, this section is skipped.
-        """
-        bootloader = libcalamares.globalstorage.value("packagechooser_bootloader")
-
-        # Only apply if it's a BIOS system and the chosen bootloader is Limine
-        if self.is_bios() and bootloader == "limine":
-            libcalamares.utils.debug("BIOS system with Limine detected. Applying fix...")
-
-            # 1. Remove the obsolete entry tool to prevent conflicts
-            target_env_call([
-                "sh", "-c",
-                "pacman -R --noconfirm limine-entry-tool || true"
-            ])
-
-            # 2. Install the necessary mkinitcpio hook for Limine automation
-            target_env_call([
-                "sh", "-c",
-                "pacman -S --noconfirm --needed limine-mkinitcpio-hook"
-            ])
-
-            # 3. Regenerate the initramfs to include the new hook
-            libcalamares.utils.debug("Generating boot files for Limine (BIOS)...")
-            target_env_call(["mkinitcpio", "-P"])
-
-        else:
-            # If GRUB is selected or the system is UEFI, we do nothing
-            libcalamares.utils.debug("Limine fix not required (not BIOS or not Limine).")
 
     def run(self) -> None:
 
-        # self.fix_limine()
+        bootloader = libcalamares.globalstorage.value("packagechooser_bootloader")
 
         # --- Snapper config ---
         if self.is_btrfs_root():
             libcalamares.utils.debug("Btrfs detected. Configuring Snapper...")
+            
 
             if exists(join(self.root, "usr/bin/snapper")):
-                target_env_call([
-                    "snapper", "--no-dbus", "-c", "root", "create-config", "/"
-                ])
-                target_env_call(["systemctl", "enable", "snapper-timeline.timer"])
-                target_env_call(["systemctl", "enable", "snapper-cleanup.timer"])
+
+                root_created = False
+                home_created = False
+
+                if not exists(join(self.root, "etc/snapper/configs/root")):
+                    target_env_call([
+                        "snapper", "--no-dbus", "-c", "root", "create-config", "/"
+                    ])
+                    root_created = True
+
+                if exists(join(self.root, "home")) and not exists(join(self.root, "etc/snapper/configs/home")):
+                    target_env_call([
+                        "snapper", "--no-dbus", "-c", "home", "create-config", "/home"
+                    ])
+                    home_created = True
+
+                if root_created:
+                    target_env_call([
+                        "snapper", "--no-dbus", "-c", "root",
+                        "create",
+                        "--description", "Initial system snapshot",
+                        "--cleanup-algorithm", "number"
+                    ])
+
+
+                if home_created:
+                    target_env_call([
+                        "snapper", "--no-dbus", "-c", "home",
+                        "create",
+                        "--description", "Initial home snapshot",
+                        "--cleanup-algorithm", "number"
+                    ])
+
+                if root_created or home_created:
+                    target_env_call(["systemctl", "enable", "snapper-timeline.timer"])
+                    target_env_call(["systemctl", "enable", "snapper-cleanup.timer"])
 
                 if exists(join(self.root, "usr/bin/grub-btrfsd")):
                     target_env_call(["systemctl", "enable", "grub-btrfsd.service"])
+
+                
+
+                if bootloader == "grub" and exists(join(self.root, "usr/bin/grub-mkconfig")):
+                    target_env_call([
+                        "grub-mkconfig", "-o", "/boot/grub/grub.cfg"
+                    ])
+                elif bootloader == "limine":
+                    libcalamares.utils.debug("Limine detected, skipping GRUB config")
+            else:
+                libcalamares.utils.debug("Snapper not installed")
+                return None
         else:
             libcalamares.utils.debug(
                 "Non-Btrfs filesystem detected. Removing Snapper stack..."

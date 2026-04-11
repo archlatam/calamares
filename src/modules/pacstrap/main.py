@@ -133,7 +133,7 @@ def run():
         if bootloader == "limine":
             base_packages += ["snapper", "btrfs-assistant", "limine-snapper-sync"]
         elif bootloader == "grub":
-            base_packages += ["snap-pac", "btrfs-progs", "grub-btrfs", "inotify-tools", "btrfs-assistant"]
+            base_packages += ["snap-pac", "btrfs-progs", "grub-btrfs", "inotify-tools", "btrfs-assistant", "coreos-grub-theme"]
         elif bootloader == "refind" or bootloader == "refind-ai":
             base_packages += ["snapper", "btrfs-assistant"]
 
