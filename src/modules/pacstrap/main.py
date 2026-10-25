@@ -105,7 +105,7 @@ def run():
     is_root_on_zfs = (curr_filesystem == "zfs\n")
     is_root_on_btrfs = (curr_filesystem == "btrfs\n")
     is_root_on_bcachefs = (curr_filesystem == "bcachefs\n")
-    
+
     if bootloader == "grub":
         base_packages += ["grub", "os-prober"]
     elif bootloader == "limine":
@@ -133,7 +133,7 @@ def run():
         if bootloader == "limine":
             base_packages += ["snapper", "btrfs-assistant", "limine-snapper-sync"]
         elif bootloader == "grub":
-            base_packages += ["snap-pac", "btrfs-progs", "grub-btrfs", "inotify-tools", "btrfs-assistant", "coreos-grub-theme"]
+            base_packages += ["snap-pac", "btrfs-progs", "grub-btrfs", "inotify-tools", "btrfs-assistant"]
         elif bootloader == "refind" or bootloader == "refind-ai":
             base_packages += ["snapper", "btrfs-assistant"]
 
