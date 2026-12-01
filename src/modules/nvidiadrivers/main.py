@@ -15,7 +15,7 @@ import glob
 import subprocess
 
 import libcalamares
-from libcalamares.utils import check_target_env_call
+from libcalamares.utils import target_env_process_output
 
 
 def pretty_name():
@@ -56,6 +56,7 @@ def _detect_nvidia():
             continue
 
         # Intentar obtener el nombre comercial desde udev/hwdb.
+        model = None
         try:
             out = subprocess.check_output(
                 ["udevadm", "info", "-q", "property", "-p", dev],
@@ -65,8 +66,13 @@ def _detect_nvidia():
             for line in out.splitlines():
                 if line.startswith("ID_MODEL_FROM_DATABASE="):
                     return line.split("=", 1)[1]
+                if line.startswith("ID_MODEL="):
+                    model = line.split("=", 1)[1]
         except Exception:
             pass
+
+        if model:
+            return model
 
         return "NVIDIA (sysfs)"
 
@@ -78,10 +84,11 @@ def _driver_packages(gpu):
     Devuelve la lista de paquetes según la generación de la GPU.
     """
     # Turing o superior: driver open
-    if re.search(r"GTX 16|RTX|TU1|GA1|AD1|GB2", gpu, re.I):
+    if re.search(r"GTX 16|RTX|TU1|GA1|AD1|GH1|GB[12]", gpu, re.I):
         return [
             "nvidia-open-dkms",
             "nvidia-utils",
+            "nvidia-settings",
             "lib32-nvidia-utils",
             "libva-nvidia-driver",
         ]
@@ -95,7 +102,22 @@ def _driver_packages(gpu):
         return [
             "nvidia-580xx-dkms",
             "nvidia-580xx-utils",
+            "nvidia-580xx-settings",
             "lib32-nvidia-580xx-utils",
+        ]
+
+    # Kepler: legacy 470xx
+    if re.search(
+        r"\bGK[0-9]{2,3}|GTX (6[0-9]{2}|7[6-9][0-9])|GTX TITAN(?! X)"
+        r"|(Quadro|Tesla|GRID) K[0-9]",
+        gpu,
+        re.I,
+    ):
+        return [
+            "nvidia-470xx-dkms",
+            "nvidia-470xx-utils",
+            "nvidia-470xx-settings",
+            "lib32-nvidia-470xx-utils",
         ]
 
     return None
@@ -121,25 +143,68 @@ def _kernel_headers(root):
     return sorted(headers) or ["linux-headers"]
 
 
+def _run_target(command):
+    """
+    Ejecuta un comando dentro del sistema instalado
+    y registra su salida en el log de Calamares.
+    """
+    def log_output(line):
+        libcalamares.utils.debug(
+            "nvidiadrivers: " + line.rstrip()
+        )
+
+    libcalamares.utils.debug(
+        "nvidiadrivers: ejecutando " + " ".join(command)
+    )
+    target_env_process_output(command, log_output)
+
+
+# def _installation_allowed():
+#     """
+#     Comprueba si el módulo está habilitado y si el usuario seleccionó
+#     la opción en la interfaz.
+#     """
+#     conf = libcalamares.job.configuration
+#
+#     if not conf.get("enabled", True):
+#         return False
+#
+#     chooser_id = conf.get("packagechooserId", "")
+#     if chooser_id:
+#         key = "packagechooser_" + chooser_id
+#         choice = libcalamares.globalstorage.value(key)
+#         # Si no existe la clave o está vacía, el usuario no lo seleccionó.
+#         if not choice:
+#             return False
+#
+#     return True
+
 def _installation_allowed():
     """
-    Comprueba si el módulo está habilitado y si el usuario seleccionó
-    la opción en la interfaz.
+    Comprueba si el módulo está habilitado y si el usuario
+    seleccionó instalar los drivers NVIDIA.
     """
     conf = libcalamares.job.configuration
 
     if not conf.get("enabled", True):
         return False
 
-    chooser_id = conf.get("packagechooserId", "")
-    if chooser_id:
-        key = "packagechooser_" + chooser_id
-        choice = libcalamares.globalstorage.value(key)
-        # Si no existe la clave o está vacía, el usuario no lo seleccionó.
-        if not choice:
-            return False
+    chooser_id = conf.get("packagechooserId", "nvidia")
+    key = "packagechooser_" + chooser_id
 
-    return True
+    choice = libcalamares.globalstorage.value(key)
+
+    libcalamares.utils.debug(
+        "nvidiadrivers: valor de selección: " + repr(choice)
+    )
+
+    if not choice:
+        libcalamares.utils.debug(
+            "nvidiadrivers: usuario omitió la instalación NVIDIA"
+        )
+        return False
+
+    return "nvidia" in str(choice).split(",")
 
 
 def _write_configs(root):
@@ -175,10 +240,13 @@ def run():
 
     packages = _driver_packages(gpu)
     if not packages:
-        libcalamares.utils.warning(
-            "nvidiadrivers: GPU NVIDIA sin driver compatible: " + gpu
+        message = (
+            "GPU NVIDIA detectada pero sin driver compatible: "
+            + gpu
+            + ". Desmarcá 'Instalar drivers NVIDIA' o usá nouveau."
         )
-        return None
+        libcalamares.utils.warning("nvidiadrivers: " + message)
+        return ("nvidiadrivers", message)
 
     root = libcalamares.globalstorage.value("rootMountPoint")
     if not root:
@@ -187,20 +255,36 @@ def run():
     headers = _kernel_headers(root)
 
     try:
-        # Instalar primero las cabeceras para que DKMS pueda compilar
-        # el módulo aunque el kernel no sea el de por defecto.
-        check_target_env_call(
+        # Instalar cabeceras para DKMS
+        _run_target(
             ["pacman", "-S", "--noconfirm", "--needed"] + headers
         )
-        check_target_env_call(
+
+        # Instalar drivers NVIDIA
+        _run_target(
             ["pacman", "-S", "--noconfirm", "--needed"] + packages
         )
+
+        # nvidia-prime es opcional: no debe abortar la instalación del driver.
+        # Se instala después de nvidia-utils/nvidia-580xx-utils para que, en
+        # la rama legacy, pacman resuelva nvidia-utils con el paquete 580xx.
+        try:
+            _run_target(
+                ["pacman", "-S", "--noconfirm", "--needed", "nvidia-prime"]
+            )
+        except Exception as e:
+            libcalamares.utils.warning(
+                "nvidiadrivers: no se pudo instalar nvidia-prime: " + str(e)
+            )
+
+        # Configurar KMS y mkinitcpio
         _write_configs(root)
 
+        # Regenerar initramfs
         if libcalamares.job.configuration.get(
             "regenerateInitramfs", True
         ):
-            check_target_env_call(["mkinitcpio", "-P"])
+            _run_target(["mkinitcpio", "-P"])
 
     except subprocess.CalledProcessError as e:
         return (
