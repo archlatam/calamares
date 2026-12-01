@@ -122,12 +122,17 @@ navigation: widget
 # are set to "true" (they can also be overridden).
 strings:
     productName:         Core Linux
-    shortProductName:    Core Linux 
+    shortProductName:    Core Linux
    # version:             2025.01.1
    # shortVersion:        2025.01.1
     versionedName:       Core Linux
-    shortVersionedName:  Core Linux 
+    shortVersionedName:  Core Linux
     bootloaderEntryName: Core
+    productUrl:          "https://archlatam.github.io/"
+    supportUrl:          "https://archlatam.github.io/"
+    knownIssuesUrl:      "https://archlatam.github.io/"
+    releaseNotesUrl:     "https://archlatam.github.io/"
+    donateUrl:           "https://archlatam.github.io/"
 
 # These images are loaded from the branding module directory.
 #

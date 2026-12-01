@@ -98,11 +98,11 @@ QDialogButtonBox {
 /*------------------------ Welcome Page Elements ------------------------*/
 
 #aboutButton {   
-    qproperty-icon: url(/etc/calamares/branding/corelinux/icons/about.svg);
+    qproperty-icon: url(/usr/share/calamares/branding/corelinux/icons/about.svg);
 }
 
 #debugButton {   
-    qproperty-icon: url(/etc/calamares/branding/corelinux/icons/about.svg);
+    qproperty-icon: url(/usr/share/calamares/branding/corelinux/icons/about.svg);
 }
 
 #donateButton, #supportButton, #releaseNotesButton, #knownIssuesButton {
@@ -148,7 +148,7 @@ QComboBox::drop-down {
 }
 
 QComboBox::down-arrow {
-    image: url(/etc/calamares/branding/corelinux/icons/go-down.svg);
+    image: url(/usr/share/calamares/branding/corelinux/icons/go-down.svg);
 }
 
 /* Estilo para la lista que se despliega (IMPORTANTE) */
