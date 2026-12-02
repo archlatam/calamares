@@ -46,12 +46,6 @@
   selected: true
   critical: true
   subgroups:
-    - name: "kernel"
-      description: "kernel Lts"
-      selected: false
-      packages:
-        - linux-lts
-        - linux-lts-headers
     - name: "X-system"
       description: "Default X-system"
       selected: true
@@ -182,10 +176,8 @@
         - upower
     - name: "Some applications selection"
       description: "General tools and applications"
-      selected: false
+      selected: true
       packages:
-        - alacritty
-        - ghostty
         - btop
         - duf
         - fsarchiver
@@ -213,7 +205,6 @@
   critical: true
   packages:
     - core-settings-kde
-    - core-okulavander-theme
     - ark
     - bluedevil
     - breeze-gtk
@@ -298,7 +289,8 @@
         - gvfs-smb
         - gvfs-gphoto2
         - gvfs-mtp
-- name: "Drivers NVIDIA"
+- name: "NVIDIA"
+  description: "NVIDIA drivers (open, legacy 580xx and 470xx)"
   hidden: true
   selected: false
   critical: false
