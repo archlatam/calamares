@@ -111,7 +111,7 @@ class ConfigController:
         # --- Snapper config ---
         if self.is_btrfs_root():
             libcalamares.utils.debug("Btrfs detected. Configuring Snapper...")
-            
+
 
             if exists(join(self.root, "usr/bin/snapper")):
 
@@ -136,7 +136,7 @@ class ConfigController:
                 if exists(join(self.root, "usr/bin/grub-btrfsd")):
                     _run_target(["systemctl", "enable", "grub-btrfsd.service"])
 
-                
+
 
                 if bootloader == "grub" and exists(join(self.root, "usr/bin/grub-mkconfig")):
                     _run_target([
