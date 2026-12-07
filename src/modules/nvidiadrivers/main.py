@@ -378,14 +378,10 @@ def run():
                 "nvidiadrivers: no se pudo instalar nvidia-prime: " + str(e)
             )
 
-        # Configurar KMS y mkinitcpio
+        # Configurar KMS y mkinitcpio (drop-in). La regeneración del
+        # initramfs la hace después el módulo initcpio, con el HOOKS final
+        # escrito por initcpiocfg.
         _write_configs(root)
-
-        # Regenerar initramfs
-        if libcalamares.job.configuration.get(
-            "regenerateInitramfs", True
-        ):
-            _run_target(["mkinitcpio", "-P"])
 
     except subprocess.CalledProcessError as e:
         return (

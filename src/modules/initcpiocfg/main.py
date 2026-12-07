@@ -33,8 +33,10 @@ def detect_plymouth():
 
     @return True if plymouth exists in the target, False otherwise
     """
-    # Used to only check existence of path /usr/bin/plymouth in target
-    return target_env_call(["sh", "-c", "which plymouth"]) == 0
+    # Do not depend on PATH or on `which`: check the binary directly.
+    found = target_env_call(["sh", "-c", "[ -x /usr/bin/plymouth ]"]) == 0
+    debug("initcpiocfg: plymouth detectado: " + str(found))
+    return found
 
 
 def get_host_initcpio():
@@ -133,9 +135,16 @@ def find_initcpio_features(partitions, root_mount_point):
     openswap_hook = False
     unencrypted_separate_boot = False
 
-    # It is important that the plymouth hook comes before any encrypt hook
+    # It is important that the plymouth hook comes before any encrypt hook,
+    # and this profile wants it right after base udev (or after systemd).
     if detect_plymouth():
-        hooks.append("plymouth")
+        if "udev" in hooks:
+            idx = hooks.index("udev") + 1
+        elif "systemd" in hooks:
+            idx = hooks.index("systemd") + 1
+        else:
+            idx = 0
+        hooks.insert(idx, "plymouth")
 
     for partition in partitions:
         if partition["fs"] == "linuxswap" and not partition.get("claimed", None):

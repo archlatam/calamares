@@ -147,7 +147,7 @@ def modify_grub_default(partitions, root_mount_point, distributor):
         ["sh", "-c", "which dracut"]
         )
     plymouth_bin = libcalamares.utils.target_env_call(
-        ["sh", "-c", "which plymouth"]
+        ["sh", "-c", "[ -x /usr/bin/plymouth ]"]
         )
     uses_systemd_hook = libcalamares.utils.target_env_call(
         ["sh", "-c", "grep -q \"^HOOKS.*systemd\" /etc/mkinitcpio.conf"]

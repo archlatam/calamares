@@ -33,8 +33,10 @@ def detect_plymouth():
 
     @return True if plymouth exists in the target, False otherwise
     """
-    # Used to only check existence of path /usr/bin/plymouth in target
-    return target_env_call(["sh", "-c", "which plymouth"]) == 0
+    # Do not depend on PATH or on `which`: check the binary directly.
+    found = target_env_call(["sh", "-c", "[ -x /usr/bin/plymouth ]"]) == 0
+    debug("plymouthcfg: plymouth detectado: " + str(found))
+    return found
 
 
 class PlymouthController:
