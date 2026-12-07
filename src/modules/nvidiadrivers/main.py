@@ -22,13 +22,21 @@ def pretty_name():
     return "Instalar drivers NVIDIA"
 
 
+def _code_from_name(name):
+    """Two-letter GPU architecture code from an lspci/udev description."""
+    m = re.search(r"NVIDIA Corporation\s+([A-Za-z0-9]+)", name or "", re.I)
+    if not m:
+        return None
+    code = m.group(1)[:2].upper()
+    return code if re.fullmatch(r"[A-Z0-9]{2}", code) else None
+
+
 def _detect_nvidia():
     """
     Detecta una GPU NVIDIA en el sistema live.
 
-    Primero intenta con lspci; si no está disponible, usa sysfs y,
-    cuando es posible, el nombre del dispositivo que proporciona udev.
-    Devuelve la línea descriptiva de la GPU o None.
+    Devuelve (descripcion, codigo_de_arquitectura). El codigo se lee de lspci
+    o del PCI_ID de sysfs y manda antes que el regex sobre la descripcion.
     """
     try:
         out = subprocess.check_output(
@@ -39,7 +47,7 @@ def _detect_nvidia():
                 re.search(r"(VGA|3D|Display).*controller", line, re.I)
                 and "nvidia" in line.lower()
             ):
-                return line
+                return line, _code_from_name(line)
     except Exception:
         pass
 
@@ -65,33 +73,85 @@ def _detect_nvidia():
             )
             for line in out.splitlines():
                 if line.startswith("ID_MODEL_FROM_DATABASE="):
-                    return line.split("=", 1)[1]
-                if line.startswith("ID_MODEL="):
+                    model = line.split("=", 1)[1]
+                elif line.startswith("ID_MODEL=") and not model:
                     model = line.split("=", 1)[1]
         except Exception:
             pass
 
-        if model:
-            return model
+        # Un nombre de udev generico no basta: probar lspci con el slot o
+        # con el PCI_ID que trae el uevent, como hace Aequalyn.
+        code = _code_from_name(model)
+        if not code:
+            try:
+                slot = devid = ""
+                with open(os.path.join(dev, "uevent")) as f:
+                    for line in f:
+                        if line.startswith("PCI_SLOT_NAME="):
+                            slot = line.split("=", 1)[1].strip()
+                        elif line.startswith("PCI_ID=10DE:"):
+                            devid = line.split(":", 1)[1].strip()
+                name = ""
+                if slot:
+                    name = subprocess.check_output(
+                        ["lspci", "-s", slot], text=True,
+                        stderr=subprocess.DEVNULL)
+                if not name and devid:
+                    name = subprocess.check_output(
+                        ["lspci", "-nn", "-d", "10de:" + devid],
+                        text=True, stderr=subprocess.DEVNULL)
+                code = _code_from_name(name)
+                if not model and name:
+                    model = name.strip()
+            except Exception:
+                pass
 
-        return "NVIDIA (sysfs)"
+        return model or "NVIDIA (sysfs)", code
 
-    return None
+    return None, None
 
 
-def _driver_packages(gpu):
+def _driver_packages(gpu, code=None):
     """
     Devuelve la lista de paquetes según la generación de la GPU.
+
+    El código de arquitectura (leído de sysfs/lspci) manda; el regex sobre
+    la descripción queda como respaldo. GF/G8/G9/GT/G2 (390xx/340xx) no se
+    añaden: esas GPU siguen sin driver compatible.
     """
+    open_pkgs = [
+        "nvidia-open-dkms",
+        "nvidia-utils",
+        "nvidia-settings",
+        "lib32-nvidia-utils",
+        "libva-nvidia-driver",
+    ]
+    legacy_580 = [
+        "nvidia-580xx-dkms",
+        "nvidia-580xx-utils",
+        "nvidia-580xx-settings",
+        "lib32-nvidia-580xx-utils",
+    ]
+    legacy_470 = [
+        "nvidia-470xx-dkms",
+        "nvidia-470xx-utils",
+        "nvidia-470xx-settings",
+        "lib32-nvidia-470xx-utils",
+    ]
+
+    if code:
+        code = code.upper()
+        if code in ("GB", "AD", "GA", "TU", "GH"):
+            return open_pkgs
+        if code in ("GV", "GP", "GM"):
+            return legacy_580
+        if code == "GK":
+            return legacy_470
+        return None
+
     # Turing o superior: driver open
     if re.search(r"GTX 16|RTX|TU1|GA1|AD1|GH1|GB[12]", gpu, re.I):
-        return [
-            "nvidia-open-dkms",
-            "nvidia-utils",
-            "nvidia-settings",
-            "lib32-nvidia-utils",
-            "libva-nvidia-driver",
-        ]
+        return open_pkgs
 
     # Maxwell, Pascal, Volta: legacy 580xx
     if re.search(
@@ -99,12 +159,7 @@ def _driver_packages(gpu):
         gpu,
         re.I,
     ):
-        return [
-            "nvidia-580xx-dkms",
-            "nvidia-580xx-utils",
-            "nvidia-580xx-settings",
-            "lib32-nvidia-580xx-utils",
-        ]
+        return legacy_580
 
     # Kepler: legacy 470xx
     if re.search(
@@ -113,12 +168,7 @@ def _driver_packages(gpu):
         gpu,
         re.I,
     ):
-        return [
-            "nvidia-470xx-dkms",
-            "nvidia-470xx-utils",
-            "nvidia-470xx-settings",
-            "lib32-nvidia-470xx-utils",
-        ]
+        return legacy_470
 
     return None
 
@@ -157,6 +207,56 @@ def _run_target(command):
         "nvidiadrivers: ejecutando " + " ".join(command)
     )
     target_env_process_output(command, log_output)
+
+
+def _prefer_prebuilt_open(packages, root):
+    """
+    Use the prebuilt open modules instead of nvidia-open-dkms when every
+    installed kernel has a prebuilt variant (linux -> nvidia-open,
+    linux-lts -> nvidia-open-lts). Other kernels keep DKMS. This is the
+    Aequalyn rule: no DKMS build during the install.
+    """
+    if "nvidia-open-dkms" not in packages:
+        return packages
+    if not libcalamares.job.configuration.get("preferPrebuiltOpen", True):
+        return packages
+
+    moddir = os.path.join(root, "usr", "lib", "modules")
+    kernels = set()
+    if os.path.isdir(moddir):
+        for entry in os.listdir(moddir):
+            pkgbase = os.path.join(moddir, entry, "pkgbase")
+            if os.path.isfile(pkgbase):
+                with open(pkgbase) as f:
+                    name = f.read().strip()
+                if name:
+                    kernels.add(name)
+    if not kernels or kernels - {"linux", "linux-lts"}:
+        return packages
+
+    wanted = []
+    if "linux" in kernels:
+        wanted.append("nvidia-open")
+    if "linux-lts" in kernels:
+        wanted.append("nvidia-open-lts")
+
+    for pkg in wanted:
+        try:
+            target_env_process_output(["pacman", "-Si", pkg],
+                                      lambda line: None)
+        except Exception:
+            return packages
+
+    out = []
+    for pkg in packages:
+        if pkg == "nvidia-open-dkms":
+            out.extend(wanted)
+        else:
+            out.append(pkg)
+    libcalamares.utils.debug(
+        "nvidiadrivers: usando modulos open precompilados: " + ", ".join(wanted)
+    )
+    return out
 
 
 # def _installation_allowed():
@@ -231,14 +331,14 @@ def run():
         )
         return None
 
-    gpu = _detect_nvidia()
+    gpu, gpu_code = _detect_nvidia()
     if not gpu:
         libcalamares.utils.debug(
             "nvidiadrivers: no se detectó GPU NVIDIA"
         )
         return None
 
-    packages = _driver_packages(gpu)
+    packages = _driver_packages(gpu, gpu_code)
     if not packages:
         message = (
             "GPU NVIDIA detectada pero sin driver compatible: "
@@ -253,6 +353,7 @@ def run():
         return ("nvidiadrivers", "rootMountPoint no está definido")
 
     headers = _kernel_headers(root)
+    packages = _prefer_prebuilt_open(packages, root)
 
     try:
         # Instalar cabeceras para DKMS

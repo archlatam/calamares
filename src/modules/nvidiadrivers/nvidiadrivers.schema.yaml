@@ -7,3 +7,4 @@ properties:
     enabled: { type: boolean }
     regenerateInitramfs: { type: boolean }
     packagechooserId: { type: string }
+    preferPrebuiltOpen: { type: boolean }
