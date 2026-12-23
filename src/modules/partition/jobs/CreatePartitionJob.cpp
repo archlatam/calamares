@@ -25,6 +25,7 @@
 #include <kpmcore/core/partition.h>
 #include <kpmcore/core/partitiontable.h>
 #include <kpmcore/fs/filesystem.h>
+#include <kpmcore/fs/luks.h>
 #include <kpmcore/ops/newoperation.h>
 #include <kpmcore/util/report.h>
 
@@ -269,9 +270,58 @@ CreatePartitionJob::exec()
         return createZfs( m_partition, m_device );
     }
 
-    return KPMHelpers::execute(
+    auto result = KPMHelpers::execute(
         NewOperation( *m_device, m_partition ),
         tr( "The installer failed to create partition on disk '%1'.", "@info" ).arg( m_device->name() ) );
+    if ( !result )
+    {
+        return result;
+    }
+
+    // KPMCore abre los volúmenes LUKS2 como /dev/mapper/luks-<UUID>. Para la
+    // partición raíz fijamos un nombre estable (coreroot) renombrando el dispositivo
+    // device-mapper activo antes de montarlo: FillGlobalStorageJob toma el nombre de
+    // luksFs->mapperName(), de modo que /etc/crypttab, /etc/fstab y la cmdline
+    // (cryptdevice=UUID=...:coreroot, root=/dev/mapper/coreroot) lo usan igual.
+    if ( m_partition->fileSystem().type() == FileSystem::Type::Luks2
+         && PartitionInfo::mountPoint( m_partition ) == QStringLiteral( "/" ) )
+    {
+        const QString renameError
+            = tr( "The installer failed to rename encrypted root partition on disk '%1'.", "@info" )
+                  .arg( m_device->name() );
+
+        auto* luksFs = dynamic_cast< FS::luks* >( &m_partition->fileSystem() );
+        const QString mapperName = luksFs ? luksFs->mapperName() : QString();
+        if ( mapperName.isEmpty() )
+        {
+            return Calamares::JobResult::error(
+                renameError, tr( "No active LUKS2 mapper found for the root partition." ) );
+        }
+
+        const QString oldName = mapperName.split( QLatin1Char( '/' ) ).last();
+        const QString deviceNode = m_partition->partitionPath();
+
+        auto rename = Calamares::System::instance()->runCommand(
+            { QStringLiteral( "dmsetup" ), QStringLiteral( "rename" ), oldName, QStringLiteral( "coreroot" ) },
+            std::chrono::seconds( 10 ) );
+        if ( rename.getExitCode() != 0 )
+        {
+            return Calamares::JobResult::error(
+                renameError, tr( "dmsetup rename failed: %1" ).arg( rename.getOutput() ) );
+        }
+
+        Calamares::System::instance()->runCommand(
+            { QStringLiteral( "udevadm" ), QStringLiteral( "settle" ) }, std::chrono::seconds( 10 ) );
+        luksFs->scan( deviceNode );
+        if ( luksFs->mapperName().split( QLatin1Char( '/' ) ).last() != QStringLiteral( "coreroot" ) )
+        {
+            return Calamares::JobResult::error(
+                renameError, tr( "Unexpected mapper name after rename: %1" ).arg( luksFs->mapperName() ) );
+        }
+        cDebug() << "LUKS2 root mapper is now" << luksFs->mapperName();
+    }
+
+    return result;
 }
 
 void

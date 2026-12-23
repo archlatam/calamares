@@ -131,7 +131,7 @@ def run():
     if is_root_on_btrfs:
         libcalamares.utils.debug("Root on BTRFS")
         if bootloader == "limine":
-            base_packages += ["snapper", "btrfs-assistant", "limine-snapper-sync"]
+            base_packages += ["snapper", "snap-pac", "inotify-tools", "btrfs-assistant", "limine-snapper-sync"]
         elif bootloader == "grub":
             base_packages += ["snap-pac", "btrfs-progs", "grub-btrfs", "inotify-tools", "btrfs-assistant"]
         elif bootloader == "refind" or bootloader == "refind-ai":
