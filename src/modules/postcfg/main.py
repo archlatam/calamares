@@ -101,7 +101,7 @@ class ConfigController:
 
         for partition in partitions:
             if partition.get("mountPoint") == "/":
-                return partition.get("fs") == "btrfs"
+                return (partition.get("fs") or "").lower() == "btrfs"
 
         return False
 
