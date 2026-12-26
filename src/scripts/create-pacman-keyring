@@ -4,7 +4,11 @@
 exec 2>&1
 
 pacman-key --init
+pacman-key --populate
 
-for ((i = 0; i < 5; i++)); do pacman -Sy --noconfirm archlinux-keyring && break; done
+for ((i = 0; i < 5; i++)); do
+    pacman -Sy --noconfirm --needed archlinux-keyring sourcecorearch-keyring && break
+done
 
+# Carga las claves nuevas que traigan los keyrings actualizados
 pacman-key --populate

@@ -19,9 +19,11 @@
 #   You should have received a copy of the GNU General Public License
 #   along with Calamares. If not, see <http://www.gnu.org/licenses/>.
 
+import json
 import libcalamares
 import subprocess
 from shutil import copy2, copytree
+from os import makedirs
 from os.path import join, exists
 from libcalamares.utils import target_env_process_output
 
@@ -103,6 +105,108 @@ class ConfigController:
 
         return False
 
+    def is_ext4_root(self) -> bool:
+        """
+        Checks if the root partition (/) is formatted with ext4.
+        """
+        partitions = libcalamares.globalstorage.value("partitions")
+
+        if not partitions:
+            return False
+
+        for partition in partitions:
+            if partition.get("mountPoint") == "/":
+                return partition.get("fs") == "ext4"
+
+        return False
+
+    def get_root_uuid(self):
+        """
+        Returns the UUID of the target root filesystem as seen from the host,
+        matching the device Timeshift discovers with lsblk inside the chroot.
+        """
+        try:
+            result = subprocess.run(
+                ["findmnt", "-ln", "-o", "UUID", self.root],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                universal_newlines=True, check=True
+            )
+        except (OSError, subprocess.CalledProcessError) as e:
+            libcalamares.utils.warning(
+                "postcfg: no se pudo obtener el UUID de la raíz: " + str(e)
+            )
+            return None
+
+        uuid = result.stdout.strip()
+        if not uuid:
+            libcalamares.utils.warning(
+                "postcfg: findmnt no devolvió UUID para " + self.root
+            )
+            return None
+
+        return uuid
+
+    def configure_timeshift(self) -> None:
+        """
+        Configures Timeshift in RSYNC mode for an ext4 root, creates an initial
+        snapshot and enables cronie for scheduled daily/weekly snapshots.
+        """
+        if not exists(join(self.root, "usr/bin/timeshift")):
+            libcalamares.utils.warning("postcfg: Timeshift no está instalado")
+            return
+
+        uuid = self.get_root_uuid()
+        if not uuid:
+            return
+
+        config_dir = join(self.root, "etc/timeshift")
+        config_path = join(config_dir, "timeshift.json")
+        default_path = join(config_dir, "default.json")
+
+        config = {}
+        if exists(default_path):
+            try:
+                with open(default_path, "r", encoding="utf-8") as f:
+                    config = json.load(f)
+            except (OSError, ValueError) as e:
+                libcalamares.utils.warning(
+                    "postcfg: no se pudo leer default.json de Timeshift: " + str(e)
+                )
+
+        config.update({
+            "backup_device_uuid": uuid,
+            "do_first_run": "false",
+            "btrfs_mode": "false",
+            "include_btrfs_home_for_backup": "false",
+            "include_btrfs_home_for_restore": "false",
+            "stop_cron_emails": "true",
+            "schedule_monthly": "false",
+            "schedule_weekly": "true",
+            "schedule_daily": "true",
+            "schedule_hourly": "false",
+            "schedule_boot": "false",
+            "count_weekly": "3",
+            "count_daily": "5",
+        })
+
+        try:
+            makedirs(config_dir, exist_ok=True)
+            with open(config_path, "w", encoding="utf-8") as f:
+                json.dump(config, f, indent=2)
+                f.write("\n")
+        except OSError as e:
+            libcalamares.utils.warning(
+                "postcfg: no se pudo escribir timeshift.json: " + str(e)
+            )
+            return
+
+        libcalamares.utils.debug("ext4 detectado. Configurando Timeshift...")
+        _run_target([
+            "timeshift", "--create", "--rsync", "--scripted", "--yes",
+            "--snapshot-device", uuid,
+            "--comments", "Instantánea inicial"
+        ])
+        _run_target(["systemctl", "enable", "cronie.service"])
 
     def run(self) -> None:
 
@@ -136,7 +240,8 @@ class ConfigController:
                 if exists(join(self.root, "usr/bin/grub-btrfsd")):
                     _run_target(["systemctl", "enable", "grub-btrfsd.service"])
 
-
+                if bootloader == "limine" and exists(join(self.root, "usr/bin/limine-snapper-sync")):
+                    _run_target(["systemctl", "enable", "limine-snapper-sync.service"])
 
                 if bootloader == "grub" and exists(join(self.root, "usr/bin/grub-mkconfig")):
                     _run_target([
@@ -153,8 +258,11 @@ class ConfigController:
             )
             _run_target([
                 "sh", "-c",
-                "pacman -Rns --noconfirm snapper snap-pac grub-btrfs inotify-tools 2>/dev/null || true"
+                "pacman -Rns --noconfirm snapper snap-pac grub-btrfs btrfs-assistant limine-snapper-sync inotify-tools 2>/dev/null || true"
             ])
+
+            if self.is_ext4_root():
+                self.configure_timeshift()
 
         return None
 

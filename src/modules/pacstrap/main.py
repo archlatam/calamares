@@ -104,6 +104,7 @@ def run():
     libcalamares.utils.debug("Current filesystem: {!s}".format(curr_filesystem))
     is_root_on_zfs = (curr_filesystem == "zfs\n")
     is_root_on_btrfs = (curr_filesystem == "btrfs\n")
+    is_root_on_ext4 = (curr_filesystem == "ext4\n")
     is_root_on_bcachefs = (curr_filesystem == "bcachefs\n")
 
     if bootloader == "grub":
@@ -136,6 +137,9 @@ def run():
             base_packages += ["snap-pac", "btrfs-progs", "grub-btrfs", "inotify-tools", "btrfs-assistant"]
         elif bootloader == "refind" or bootloader == "refind-ai":
             base_packages += ["snapper", "btrfs-assistant"]
+    elif is_root_on_ext4:
+        libcalamares.utils.debug("Root on ext4")
+        base_packages += ["timeshift"]
 
     # run the pacstrap
     pacstrap_command = ["/etc/calamares/scripts/pacstrap_calamares", "-c", root_mount_point] + base_packages

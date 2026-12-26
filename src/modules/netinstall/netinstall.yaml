@@ -31,7 +31,6 @@
       selected: false
       packages:
         - limine
-        - limine-snapper-sync
 - name: "CoreOS Packages"
   description: "needed CoreOS packages"
   hidden: true
@@ -46,18 +45,6 @@
   selected: true
   critical: true
   subgroups:
-    - name: "X-system"
-      description: "Default X-system"
-      selected: true
-      packages:
-        - libwnck3
-        - xf86-input-libinput
-        - xorg-xdpyinfo
-        - xorg-server
-        - xorg-xinit
-        - xorg-xinput
-        - xorg-xkill
-        - xorg-xrandr
     - name: "Network"
       description: "Network apps drivers and tools"
       selected: true
@@ -114,7 +101,6 @@
         - libopenraw
         - plocate
         - poppler-glib
-        - vlc-plugins-all
         - xdg-user-dirs
         - xdg-utils
     - name: "filesystem"
@@ -125,7 +111,6 @@
         - nfs-utils
         - nilfs-utils
         - smartmontools
-        - unrar
         - unzip
         - zip
     - name: "fonts"
@@ -179,12 +164,12 @@
       selected: true
       packages:
         - btop
-        - duf
         - fsarchiver
         - git
+        - lazygit
+        - github-cli
         - glances
         - hwinfo
-        - meld
         - nano
         - nano-syntax-highlighting
         - pv
@@ -205,11 +190,11 @@
   critical: true
   packages:
     - core-settings-kde
+    - core-wallpapers
+    - core-icons
     - ark
     - bluedevil
     - breeze-gtk
-    - core-wallpapers
-    - core-icons
     - dolphin
     - ffmpegthumbs
     - filelight
@@ -225,6 +210,7 @@
     - kdialog
     - kinfocenter
     - kio-admin
+    - kmail
     - konsole
     - kscreen
     - kwallet-pam
@@ -242,6 +228,7 @@
     - plasma-workspace
     - powerdevil
     - qt6-wayland
+    - qt6-multimedia-ffmpeg
     - plasma-login-manager
     - spectacle
     - tesseract-data-eng
@@ -301,12 +288,18 @@
     - lib32-nvidia-utils
     - libva-nvidia-driver
 - name: "Firefox"
-  description: "Add firefox"
+  description: "Navegador Firefox (seleccionado por defecto)"
+  hidden: false
+  selected: true
+  critical: false
+  packages:
+    - firefox
+- name: "Brave"
+  description: "Navegador Brave (opcional)"
   hidden: false
   selected: false
   critical: false
   packages:
-    - firefox
     - brave-origin-bin
 - name: "LibreOffice and language pack"
   description: "Install LibreOffice with language support"
@@ -350,7 +343,7 @@
   description: "Splash screen on boot"
   hidden: false
   expanded: true
-  selected: false
+  selected: true
   critical: true
   packages:
     - plymouth
