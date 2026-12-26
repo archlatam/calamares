@@ -89,7 +89,7 @@ mapForPartition( Partition* partition, const QString& uuid )
     map[ "partuuid" ] = partition->uuid();
     map[ "mountPoint" ] = PartitionInfo::mountPoint( partition );
     map[ "fsName" ] = userVisibleFS( partition->fileSystem() );
-    map[ "fs" ] = untranslatedFS( partition->fileSystem() );
+    map[ "fs" ] = untranslatedFS( partition->fileSystem() ).toLower();
     map[ "parttype" ] = partition->type();
     map[ "partattrs" ] = partition->attributes();
     map[ "features" ] = partition->fileSystem().features();
@@ -97,12 +97,12 @@ mapForPartition( Partition* partition, const QString& uuid )
     if ( partition->fileSystem().type() == FileSystem::Luks
          && dynamic_cast< FS::luks& >( partition->fileSystem() ).innerFS() )
     {
-        map[ "fs" ] = untranslatedFS( dynamic_cast< FS::luks& >( partition->fileSystem() ).innerFS() );
+        map[ "fs" ] = untranslatedFS( dynamic_cast< FS::luks& >( partition->fileSystem() ).innerFS() ).toLower();
     }
     if ( partition->fileSystem().type() == FileSystem::Luks2
          && dynamic_cast< FS::luks2& >( partition->fileSystem() ).innerFS() )
     {
-        map[ "fs" ] = untranslatedFS( dynamic_cast< FS::luks2& >( partition->fileSystem() ).innerFS() );
+        map[ "fs" ] = untranslatedFS( dynamic_cast< FS::luks2& >( partition->fileSystem() ).innerFS() ).toLower();
     }
 
     map[ "uuid" ] = uuid;
