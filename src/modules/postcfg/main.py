@@ -28,63 +28,6 @@ from os.path import join, exists
 from libcalamares.utils import target_env_process_output
 
 
-SNAPPER_COREOS_ROOT_TEMPLATE = """# subvolume to snapshot
-SUBVOLUME="/"
-
-# filesystem type
-FSTYPE="btrfs"
-
-# btrfs qgroup for space aware cleanup algorithms
-QGROUP=""
-
-# fraction or absolute size of the filesystems space the snapshots may use
-SPACE_LIMIT="0.5"
-
-# fraction or absolute size of the filesystems space that should be free
-FREE_LIMIT="0.2"
-
-# users and groups allowed to work with config
-ALLOW_USERS=""
-ALLOW_GROUPS=""
-
-# sync users and groups from ALLOW_USERS and ALLOW_GROUPS to .snapshots
-# directory
-SYNC_ACL="no"
-
-# start comparing pre- and post-snapshot in background after creating
-# post-snapshot
-BACKGROUND_COMPARISON="yes"
-
-# run daily number cleanup
-NUMBER_CLEANUP="yes"
-
-# limit for number cleanup
-NUMBER_MIN_AGE="1800"
-NUMBER_LIMIT="2-50"
-NUMBER_LIMIT_IMPORTANT="4-15"
-
-# create hourly snapshots
-TIMELINE_CREATE="no"
-
-# cleanup hourly snapshots after some time
-TIMELINE_CLEANUP="yes"
-
-# limits for timeline cleanup
-TIMELINE_MIN_AGE="1800"
-TIMELINE_LIMIT_HOURLY="5"
-TIMELINE_LIMIT_DAILY="7"
-TIMELINE_LIMIT_WEEKLY="0"
-TIMELINE_LIMIT_MONTHLY="0"
-TIMELINE_LIMIT_YEARLY="0"
-
-# cleanup empty pre-post-pairs
-EMPTY_PRE_POST_CLEANUP="yes"
-
-# limits for empty pre-post-pair cleanup
-EMPTY_PRE_POST_MIN_AGE="1800"
-"""
-
-
 def _run_target(command):
     """
     Ejecuta un comando dentro del sistema instalado
@@ -205,32 +148,16 @@ class ConfigController:
 
     def ensure_snapper_coreos_root_template(self) -> str:
         """
-        Writes the coreos-root Snapper template into the target so that
-        'snapper create-config --template coreos-root' works without relying
-        on any package installation hook. Returns the template content.
+        Copia la plantilla coreos-root al sistema instalado
+        y devuelve su contenido.
         """
+        with open("/etc/calamares/scripts/coreos-root", encoding="utf-8") as f:
+            content = f.read()
+
         template_dir = join(self.root, "etc/snapper/config-templates")
-        template_path = join(template_dir, "coreos-root")
-
-        content = SNAPPER_COREOS_ROOT_TEMPLATE
-        source = "/etc/calamares/scripts/coreos-root"
-        if exists(source):
-            try:
-                with open(source, "r", encoding="utf-8") as f:
-                    content = f.read()
-            except OSError as e:
-                libcalamares.utils.warning(
-                    "postcfg: no se pudo leer la plantilla coreos-root: " + str(e)
-                )
-
-        try:
-            makedirs(template_dir, exist_ok=True)
-            with open(template_path, "w", encoding="utf-8") as f:
-                f.write(content)
-        except OSError as e:
-            libcalamares.utils.warning(
-                "postcfg: no se pudo escribir la plantilla coreos-root: " + str(e)
-            )
+        makedirs(template_dir, exist_ok=True)
+        with open(join(template_dir, "coreos-root"), "w", encoding="utf-8") as f:
+            f.write(content)
 
         return content
 
@@ -335,7 +262,7 @@ class ConfigController:
                         "--cleanup-algorithm", "number"
                     ])
 
-                _run_target(["systemctl", "enable", "--now", "snapper-cleanup.timer"])
+                _run_target(["systemctl", "enable", "snapper-cleanup.timer"])
 
                 if exists(join(self.root, "usr/bin/grub-btrfsd")):
                     _run_target(["systemctl", "enable", "grub-btrfsd.service"])
