@@ -18,6 +18,11 @@ Presentation
     function onActivate() { }
     function onLeave() { }
 
+    Rectangle {
+        anchors.fill: parent
+        color: "#282c34"
+    }
+
     Image {
         source: "logo.png"
         width: 140
