@@ -15,54 +15,43 @@ Presentation
 {
     id: presentation
 
-    function nextSlide() {
-        presentation.goToNextSlide();
-    }
+    function onActivate() { }
+    function onLeave() { }
 
-    Timer {
-        id: advanceTimer
-        interval: 15000
-        running: presentation.activatedInCalamares
-        repeat: true
-        onTriggered: nextSlide()
-    }
-
-    Slide {
-        anchors.fill: parent
-        anchors.verticalCenterOffset: 0
-
-        Image {
-            id: background1
-            source: "slides/welcom.png"
-            width: parent.width; height: parent.height
-            horizontalAlignment: Image.AlignCenter
-            verticalAlignment: Image.AlignTop
-            fillMode: Image.Stretch
-            anchors.fill: parent
-        }
+    Image {
+        source: "logo.png"
+        width: 140
+        height: 140
+        fillMode: Image.PreserveAspectFit
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 70
     }
 
     Slide {
         anchors.fill: parent
         anchors.verticalCenterOffset: 0
 
-        Image {
-            id: background2
-            source: "slides/1.png"
-            width: parent.width; height: parent.height
-            horizontalAlignment: Image.AlignCenter
-            verticalAlignment: Image.AlignTop
-            fillMode: Image.Stretch
-            anchors.fill: parent
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: 230
+            text: "Installing CoreOS Linux…"
+            color: "#cba6f7"
+            font.pixelSize: 19
+            font.bold: true
+        }
+
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 40
+            width: parent.width - 80
+            text: "Do not turn off the device. The installation may take a few minutes."
+            color: "#bac2de"
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
         }
     }
-
-
-    function onActivate() {
-        presentation.currentSlide = 0;
-    }
-
-    function onLeave() {
-    }
-
 }

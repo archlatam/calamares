@@ -8,7 +8,7 @@
 
 QWidget {
     background-color: #282c34;
-    font: 12px;
+    font-size: 11px;
     color: #EFF0F1;
 }
 
@@ -38,7 +38,7 @@ QWidget {
 
 #debugButton, #aboutButton {
     border-style: solid;
-    font: 12px;
+    font-size: 11px;
     padding: 8px;
 }
 
@@ -56,7 +56,7 @@ QDialogButtonBox {
     border: 1px solid #1c2023;
     border-radius: 3px;
     color: #eff0f1;
-    font: 12px;
+    font-size: 11px;
     min-width: 5em;
     padding: 6px 15px; /* Más ancho para aspecto de sistema */
     
@@ -106,7 +106,7 @@ QDialogButtonBox {
 }
 
 #donateButton, #supportButton, #releaseNotesButton, #knownIssuesButton {
-    font: 12px;
+    font-size: 11px;
     min-width: 2em;
     padding: 8px;
 }
@@ -120,7 +120,7 @@ QDialogButtonBox {
 
 QLabel#mainText {
     color: #5294E2;
-    font: 14px; /* Un poco más grande para el título */
+    font-size: 13px; /* Un poco más grande para el título */
     font-weight: bold;
 }
 
