@@ -263,6 +263,7 @@ class ConfigController:
                     ])
 
                 _run_target(["systemctl", "enable", "snapper-cleanup.timer"])
+                _run_target(["systemctl", "enable", "snapper-timeline.timer"])
 
                 if exists(join(self.root, "usr/bin/grub-btrfsd")):
                     _run_target(["systemctl", "enable", "grub-btrfsd.service"])
