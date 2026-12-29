@@ -189,6 +189,7 @@
   selected: false
   critical: true
   packages:
+    - catppuccin-papercraft-mocha-icon-theme
     - core-settings-kde
     - core-wallpapers
     - core-icons
