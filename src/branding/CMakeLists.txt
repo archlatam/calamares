@@ -9,3 +9,4 @@
 # the calamares-extensions repository.
 calamares_add_branding_subdirectory( default )
 calamares_add_branding_subdirectory( corelinux SUBDIRECTORIES icons slides )
+calamares_add_branding_subdirectory( archlatam )

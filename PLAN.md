@@ -14,7 +14,7 @@ Base: Calamares 3.4.3, rama `archlatam`.
 - [ ] Confirmar que el PKGBUILD compila los módulos `welcomeq`, `localeq`,
       `keyboardq`, `usersq`, `summaryq`, `finishedq` y `packagechooserq`
       (ninguno en `SKIP_MODULES`).
-- [ ] Crear el branding `src/branding/archlatam` (base: repo `archlatam/branding`),
+- [x] Crear el branding `src/branding/archlatam` (base: repo `archlatam/branding`),
       añadirlo a `src/branding/CMakeLists.txt` y usar `branding: archlatam`.
 
 ## Fase 1: correcciones

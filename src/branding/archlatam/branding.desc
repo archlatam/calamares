@@ -1,0 +1,38 @@
+---
+componentName: archlatam
+
+welcomeStyleCalamares: false
+welcomeExpandingLogo: false
+windowExpanding: normal
+windowSize: 1040px,680px
+windowPlacement: center
+
+sidebar: qml
+navigation: qml
+
+strings:
+    productName:         ArchLatam
+    shortProductName:    ArchLatam
+    version:             2026.1
+    shortVersion:        2026.1
+    versionedName:       ArchLatam 2026.1
+    shortVersionedName:  ArchLatam 2026.1
+    bootloaderEntryName: ArchLatam
+    productUrl:          https://archlatam.github.io/
+    supportUrl:          https://github.com/archlatam/support
+    knownIssuesUrl:      https://github.com/archlatam/support/issues
+    releaseNotesUrl:     https://archlatam.github.io/
+
+images:
+    productIcon:    "logo.png"
+    productLogo:    "logo.png"
+    productWelcome: "welcome.png"
+
+style:
+    SidebarBackground:        "#14161a"
+    SidebarText:              "#eef1f8"
+    SidebarTextCurrent:       "#eef1f8"
+    SidebarBackgroundCurrent: "#2d2f33"
+
+slideshow:    "show.qml"
+slideshowAPI: 2
