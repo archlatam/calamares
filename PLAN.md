@@ -17,6 +17,14 @@ Base: Calamares 3.4.3, rama `archlatam`.
 - [x] Crear el branding `src/branding/archlatam` (base: repo `archlatam/branding`),
       añadirlo a `src/branding/CMakeLists.txt` y usar `branding: archlatam`.
 
+## Ajustes tras la primera prueba
+
+- [x] Bienvenida: botón de notas de la versión en lugar del de soporte.
+- [x] Usuarios: sin opción de inicio de sesión automático.
+- [x] Presentación: un icono distinto en cada diapositiva.
+- [ ] Teclado: el cambio de distribución no funciona (falta el registro).
+- [ ] Idioma: la interfaz no cambia (falta el registro).
+
 ## Fase 1: correcciones
 
 - [ ] Etiquetas de particiones con los colores de la paleta, para que se lean

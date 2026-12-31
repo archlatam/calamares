@@ -19,6 +19,7 @@ Presentation {
         id: card
         property string heading
         property string body
+        property string icono
         anchors.fill: parent
         Rectangle {
             anchors.fill: parent
@@ -27,14 +28,14 @@ Presentation {
                 anchors.centerIn: parent
                 width: parent.width - 100
                 spacing: 18
-                Image { source: "logo.png"; width: 96; height: 96; anchors.horizontalCenter: parent.horizontalCenter }
+                Image { source: card.icono; width: 96; height: 96; anchors.horizontalCenter: parent.horizontalCenter }
                 Text { width: parent.width; text: card.heading; color: "#eef1f8"; font.pixelSize: 24; font.bold: true; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap }
                 Text { width: parent.width; text: card.body; color: "#eef1f8"; opacity: 0.7; font.pixelSize: 14; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap }
             }
         }
     }
 
-    Card { heading: "Instalando ArchLatam"; body: "Puede tardar varios minutos. No apagues el equipo." }
-    Card { heading: "Base Arch Linux"; body: "Actualiza el sistema con sudo pacman -Syu." }
-    Card { heading: "¿Necesitas ayuda?"; body: "github.com/archlatam/support" }
+    Card { icono: "slide-instalar.png"; heading: "Instalando ArchLatam"; body: "Puede tardar varios minutos. No apagues el equipo." }
+    Card { icono: "slide-actualizar.png"; heading: "Base Arch Linux"; body: "Actualiza el sistema con sudo pacman -Syu." }
+    Card { icono: "slide-ayuda.png"; heading: "¿Necesitas ayuda?"; body: "github.com/archlatam/support" }
 }
