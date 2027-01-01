@@ -37,12 +37,20 @@ Pagina {
         }
     }
 
-    Lista {
-        model: config.languagesModel
-        rol: "label"
-        actual: config.localeIndex
-        onElegido: (indice) => config.localeIndex = indice
+    RowLayout {
+        spacing: 12
+        Layout.alignment: Qt.AlignHCenter
+        Label { text: p.t("Idioma", "Language") }
+        ComboBox {
+            Layout.preferredWidth: 320
+            model: config.languagesModel
+            textRole: "label"
+            currentIndex: config.localeIndex
+            onActivated: (indice) => config.localeIndex = indice
+        }
     }
+
+    Item { Layout.fillHeight: true }
 
     RowLayout {
         spacing: 10
