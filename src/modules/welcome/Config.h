@@ -95,6 +95,9 @@ public:
     QString warningMessage() const;
 
 public slots:
+    /// @brief Opens @p url as the live user (Calamares runs as root)
+    void openUrl( const QString& url ) const;
+
     Calamares::Locale::TranslationsModel* languagesModel() const;
     void retranslate();
 

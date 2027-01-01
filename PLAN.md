@@ -44,7 +44,7 @@ Base: Calamares 3.4.3, rama `archlatam`.
 Se cambia una página por vez. El diseño de cada una va en
 `src/branding/archlatam/<módulo>.qml`.
 
-- [ ] `welcome@online` → `welcomeq@online`
+- [x] `welcome@online` → `welcomeq@online`
 - [ ] `locale` → `localeq`
 - [ ] `keyboard` → `keyboardq`
 - [ ] `summary` → `summaryq`

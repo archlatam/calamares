@@ -19,10 +19,12 @@
 #include "locale/Global.h"
 #include "locale/Lookup.h"
 #include "modulesystem/ModuleManager.h"
+#include "utils/LiveUser.h"
 #include "utils/Logger.h"
 #include "utils/Retranslator.h"
 #include "utils/Variant.h"
 
+#include <QDesktopServices>
 #include <QFutureWatcher>
 
 Config::Config( QObject* parent )
@@ -434,5 +436,14 @@ Config::setConfigurationMap( const QVariantMap& configurationMap )
     {
         cWarning() << "no valid requirements map found in welcome "
                       "module configuration.";
+    }
+}
+
+void
+Config::openUrl( const QString& url ) const
+{
+    if ( !Calamares::runAsLiveUser( { "systemd-run", "--user", "--collect", "--quiet", "xdg-open", url } ) )
+    {
+        QDesktopServices::openUrl( QUrl( url ) );
     }
 }
