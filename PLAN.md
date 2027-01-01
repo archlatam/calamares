@@ -45,7 +45,7 @@ Se cambia una página por vez. El diseño de cada una va en
 `src/branding/archlatam/<módulo>.qml`.
 
 - [x] `welcome@online` → `welcomeq@online`
-- [ ] `locale` → `localeq`
+- [x] `locale` → `localeq`
 - [ ] `keyboard` → `keyboardq`
 - [ ] `summary` → `summaryq`
 - [ ] `finished` → `finishedq`
