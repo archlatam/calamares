@@ -50,10 +50,10 @@ Se cambia una página por vez. El diseño de cada una va en
 - [x] `summary` → `summaryq`
 - [x] `finished` → `finishedq`
 - [x] `users` → `usersq` (comprobar que no falte ninguna opción actual)
-- [ ] `packagechooser@desktop` → `packagechooserq@desktop`
-- [ ] `packagechooser@bootloader` → `packagechooserq@bootloader`, al final:
+- [x] `packagechooser@desktop` → `packagechooserq@desktop`
+- [x] `packagechooser@bootloader` → `packagechooserq@bootloader`, al final:
       `partition`, `pacstrap`, `postcfg` y `bootloader` dependen de la elección.
-- [ ] `packagechooser@nvidia` (solo en `settings_online_nvidia.conf`).
+- [x] `packagechooser@nvidia` (solo en `settings_online_nvidia.conf`).
 
 ## Fase 3: ventana
 

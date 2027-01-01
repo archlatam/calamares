@@ -207,6 +207,13 @@ Config::updateGlobalStorage( const QStringList& selected ) const
 void
 Config::updateGlobalStorage() const
 {
+    // QML with *items*: methods other than Legacy work on a list of ids
+    if ( m_model->packageCount() > 0 && m_method != PackageChooserMethod::Legacy )
+    {
+        const QString choice = m_packageChoice.value_or( QString() );
+        updateGlobalStorage( choice.isEmpty() ? QStringList() : QStringList { choice } );
+        return;
+    }
     if ( m_model->packageCount() > 0 )
     {
         cWarning() << "Inconsistent package choices -- both model and single-selection QML";

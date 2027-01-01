@@ -66,6 +66,7 @@ PackageItem::PackageItem( const QVariantMap& item_map )
     , name( Calamares::Locale::TranslatedString( item_map, "name" ) )
     , description( Calamares::Locale::TranslatedString( item_map, "description" ) )
     , screenshot( loadScreenshot( Calamares::getString( item_map, "screenshot" ) ) )
+    , screenshotPath( Calamares::getString( item_map, "screenshot" ) )
     , packageNames( Calamares::getStringList( item_map, "packages" ) )
     , netinstallData( getSubMap( item_map, "netinstall" ) )
 {
@@ -191,6 +192,19 @@ PackageListModel::data( const QModelIndex& index, int role ) const
     {
         return m_packages[ row ].id;
     }
+    else if ( role == ScreenshotPathRole )
+    {
+        return m_packages[ row ].screenshotPath;
+    }
 
     return QVariant();
+}
+
+QHash< int, QByteArray >
+PackageListModel::roleNames() const
+{
+    return { { NameRole, "name" },
+             { DescriptionRole, "description" },
+             { IdRole, "itemId" },
+             { ScreenshotPathRole, "screenshot" } };
 }

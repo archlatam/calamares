@@ -25,6 +25,7 @@ struct PackageItem
     Calamares::Locale::TranslatedString name;
     Calamares::Locale::TranslatedString description;
     QPixmap screenshot;
+    QString screenshotPath;  ///< As written in the configuration, for QML
     QStringList packageNames;
     QVariantMap netinstallData;
 
@@ -93,6 +94,7 @@ public:
 
     int rowCount( const QModelIndex& index ) const override;
     QVariant data( const QModelIndex& index, int role ) const override;
+    QHash< int, QByteArray > roleNames() const override;
 
     /// @brief Direct (non-abstract) access to package data
     const PackageItem& packageData( int r ) const { return m_packages[ r ]; }
@@ -125,7 +127,8 @@ public:
         NameRole = Qt::DisplayRole,
         DescriptionRole = Qt::UserRole,
         ScreenshotRole,
-        IdRole
+        IdRole,
+        ScreenshotPathRole
     };
 
 private:

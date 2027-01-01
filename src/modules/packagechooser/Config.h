@@ -52,6 +52,8 @@ class Config : public Calamares::ModuleSystem::Config
      * Writing to this property means that any other form of package-
      * choice or selection is ignored.
      */
+    Q_PROPERTY( QAbstractItemModel* itemsModel READ itemsModel CONSTANT FINAL )
+    Q_PROPERTY( QString defaultId READ defaultItemId CONSTANT FINAL )
     Q_PROPERTY( QString packageChoice READ packageChoice WRITE setPackageChoice NOTIFY packageChoiceChanged )
     Q_PROPERTY( QString prettyStatus READ prettyStatus NOTIFY prettyStatusChanged FINAL )
 
@@ -71,6 +73,11 @@ public:
 
     PackageChooserMode mode() const { return m_mode; }
     PackageListModel* model() const { return m_model; }
+    QAbstractItemModel* itemsModel() const { return m_model; }
+    QString defaultItemId() const
+    {
+        return m_defaultModelIndex.data( PackageListModel::IdRole ).toString();
+    }
     QModelIndex defaultSelectionIndex() const { return m_defaultModelIndex; }
 
     /** @brief Returns an "introductory package" which describes packagechooser
