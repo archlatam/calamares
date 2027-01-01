@@ -10,39 +10,38 @@ Pagina {
     titulo: p.t("Teclado", "Keyboard")
     subtitulo: p.t("Elige la distribución y pruébala abajo.", "Choose a layout and try it below.")
 
-    RowLayout {
+    component Selector: ComboBox {
+        id: selector
+        property var lista
         Layout.fillWidth: true
-        spacing: 12
-        Label { text: p.t("Modelo", "Model") }
-        ComboBox {
-            Layout.fillWidth: true
-            model: config.keyboardModelsModel
-            textRole: "label"
-            currentIndex: config.keyboardModelsModel.currentIndex
-            onActivated: (i) => config.keyboardModelsModel.currentIndex = i
-        }
+        model: lista
+        textRole: "label"
+
+        // La lista de variantes se rehace al cambiar de distribución
+        function marcar() { currentIndex = Qt.binding(() => lista.currentIndex) }
+        Component.onCompleted: marcar()
+        onCountChanged: Qt.callLater(marcar)
+        onActivated: (indice) => lista.currentIndex = indice
     }
 
-    RowLayout {
+    GridLayout {
+        columns: 2
+        columnSpacing: 12
+        rowSpacing: 12
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        spacing: 12
-        Lista {
-            rol: "label"
-            model: config.keyboardLayoutsModel
-            actual: config.keyboardLayoutsModel.currentIndex
-            onElegido: (i) => config.keyboardLayoutsModel.currentIndex = i
-        }
-        Lista {
-            rol: "label"
-            model: config.keyboardVariantsModel
-            actual: config.keyboardVariantsModel.currentIndex
-            onElegido: (i) => config.keyboardVariantsModel.currentIndex = i
-        }
+
+        Label { text: p.t("Modelo", "Model") }
+        Selector { lista: config.keyboardModelsModel }
+        Label { text: p.t("Distribución", "Layout") }
+        Selector { lista: config.keyboardLayoutsModel }
+        Label { text: p.t("Variante", "Variant") }
+        Selector { lista: config.keyboardVariantsModel }
     }
 
     TextField {
         Layout.fillWidth: true
         placeholderText: p.t("Escribe aquí para probar el teclado", "Type here to test your keyboard")
     }
+
+    Item { Layout.fillHeight: true }
 }
