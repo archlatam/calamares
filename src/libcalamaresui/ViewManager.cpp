@@ -403,6 +403,12 @@ ViewManager::next()
 void
 ViewManager::updateButtonLabels()
 {
+    // The QML sidebar only re-reads step names when the model says so
+    if ( !m_steps.isEmpty() )
+    {
+        emit dataChanged( index( 0 ), index( m_steps.length() - 1 ), { Qt::DisplayRole } );
+    }
+
     const auto* const settings = Calamares::Settings::instance();
 
     QString nextIsInstallationStep = settings->isSetupMode() ? tr( "&Set Up", "@button" ) : tr( "&Install", "@button" );

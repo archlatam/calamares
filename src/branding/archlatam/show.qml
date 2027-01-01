@@ -5,7 +5,13 @@ import calamares.slideshow 1.0
 Presentation {
     id: presentation
 
-    function onActivate() { presentation.currentSlide = 0 }
+    // Read again on each activation: the language is chosen after loading
+    property bool espanol: true
+
+    function onActivate() {
+        presentation.espanol = Qt.locale().name.startsWith("es")
+        presentation.currentSlide = 0
+    }
     function onLeave() { }
 
     Timer {
@@ -35,7 +41,7 @@ Presentation {
         }
     }
 
-    Card { icono: "slide-instalar.png"; heading: "Instalando ArchLatam"; body: "Puede tardar varios minutos. No apagues el equipo." }
-    Card { icono: "slide-actualizar.png"; heading: "Base Arch Linux"; body: "Actualiza el sistema con sudo pacman -Syu." }
-    Card { icono: "slide-ayuda.png"; heading: "¿Necesitas ayuda?"; body: "github.com/archlatam/support" }
+    Card { icono: "slide-instalar.png"; heading: presentation.espanol ? "Instalando ArchLatam" : "Installing ArchLatam"; body: presentation.espanol ? "Puede tardar varios minutos. No apagues el equipo." : "This may take several minutes. Do not turn off the computer." }
+    Card { icono: "slide-actualizar.png"; heading: presentation.espanol ? "Base Arch Linux" : "Based on Arch Linux"; body: presentation.espanol ? "Actualiza el sistema con sudo pacman -Syu." : "Update your system with sudo pacman -Syu." }
+    Card { icono: "slide-ayuda.png"; heading: presentation.espanol ? "¿Necesitas ayuda?" : "Need help?"; body: "github.com/archlatam/support" }
 }

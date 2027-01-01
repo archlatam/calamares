@@ -22,8 +22,9 @@ Base: Calamares 3.4.3, rama `archlatam`.
 - [x] Bienvenida: botón de notas de la versión en lugar del de soporte.
 - [x] Usuarios: sin opción de inicio de sesión automático.
 - [x] Presentación: un icono distinto en cada diapositiva.
-- [ ] Teclado: el cambio de distribución no funciona (falta el registro).
-- [ ] Idioma: la interfaz no cambia (falta el registro).
+- [x] Teclado: aplicar la distribución en la sesión del usuario live (probar).
+- [x] Idioma: barra lateral y diapositivas siguen el idioma elegido (probar).
+- [x] Enlaces de bienvenida: abrirlos como el usuario live (probar).
 
 ## Fase 1: correcciones
 

@@ -23,6 +23,7 @@
 
 #include "modulesystem/ModuleManager.h"
 #include "modulesystem/RequirementsModel.h"
+#include "utils/LiveUser.h"
 #include "utils/Gui.h"
 #include "utils/Logger.h"
 #include "utils/NamedEnum.h"
@@ -162,7 +163,15 @@ WelcomePage::setupButton( Button role, const QString& url )
     {
         auto size = 2 * QSize( Calamares::defaultFontHeight(), Calamares::defaultFontHeight() );
         button->setIcon( Calamares::defaultPixmap( icon, Calamares::Original, size ) );
-        connect( button, &QPushButton::clicked, [ u ]() { QDesktopServices::openUrl( u ); } );
+        connect( button, &QPushButton::clicked, [ u ]()
+                 {
+                     // xdg-open goes through systemd-run, which must not wait for the browser
+                     if ( !Calamares::runAsLiveUser( { "systemd-run", "--user", "--collect", "--quiet",
+                                                      "xdg-open", u.toString() } ) )
+                     {
+                         QDesktopServices::openUrl( u );
+                     }
+                 } );
     }
     else
     {

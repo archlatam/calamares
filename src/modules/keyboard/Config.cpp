@@ -15,6 +15,7 @@
 #include "GlobalStorage.h"
 #include "JobQueue.h"
 #include "locale/Global.h"
+#include "utils/LiveUser.h"
 #include "utils/Logger.h"
 #include "utils/RAII.h"
 #include "utils/Retranslator.h"
@@ -355,6 +356,19 @@ applyKWin( const BasicLayoutInfo& settings, AdditionalLayoutInfo& extra )
 
     const QString layouts = join( settings.selectedLayout, extra.additionalLayout );
     const QString variants = join( settings.selectedVariant, extra.additionalVariant );
+
+    // As root, the files and session bus below are root's, not those of the
+    // live desktop, so write and reload as the live user.
+    const auto write = []( const QString& key, const QString& value )
+    {
+        return Calamares::runAsLiveUser( { "kwriteconfig6", "--file", "kxkbrc", "--group", "Layout", "--key", key, value } );
+    };
+    if ( write( "LayoutList", layouts ) && write( "VariantList", variants ) && write( "Use", "true" ) )
+    {
+        Calamares::runAsLiveUser(
+            { "dbus-send", "--session", "--type=signal", "/Layouts", "org.kde.keyboard.reloadConfig" } );
+        return;
+    }
 
     bool updated = false;
     for ( const auto& path : paths )
