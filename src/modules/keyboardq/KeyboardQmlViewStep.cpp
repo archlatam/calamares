@@ -72,6 +72,7 @@ void
 KeyboardQmlViewStep::onActivate()
 {
     m_config->guessLocaleKeyboardLayout();
+    QmlViewStep::onActivate();
 }
 
 void
