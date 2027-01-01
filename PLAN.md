@@ -49,7 +49,7 @@ Se cambia una página por vez. El diseño de cada una va en
 - [x] `keyboard` → `keyboardq`
 - [x] `summary` → `summaryq`
 - [x] `finished` → `finishedq`
-- [ ] `users` → `usersq` (comprobar que no falte ninguna opción actual)
+- [x] `users` → `usersq` (comprobar que no falte ninguna opción actual)
 - [ ] `packagechooser@desktop` → `packagechooserq@desktop`
 - [ ] `packagechooser@bootloader` → `packagechooserq@bootloader`, al final:
       `partition`, `pacstrap`, `postcfg` y `bootloader` dependen de la elección.
