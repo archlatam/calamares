@@ -47,7 +47,7 @@ Se cambia una página por vez. El diseño de cada una va en
 - [x] `welcome@online` → `welcomeq@online`
 - [x] `locale` → `localeq`
 - [x] `keyboard` → `keyboardq`
-- [ ] `summary` → `summaryq`
+- [x] `summary` → `summaryq`
 - [ ] `finished` → `finishedq`
 - [ ] `users` → `usersq` (comprobar que no falte ninguna opción actual)
 - [ ] `packagechooser@desktop` → `packagechooserq@desktop`
