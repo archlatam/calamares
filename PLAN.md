@@ -48,7 +48,7 @@ Se cambia una página por vez. El diseño de cada una va en
 - [x] `locale` → `localeq`
 - [x] `keyboard` → `keyboardq`
 - [x] `summary` → `summaryq`
-- [ ] `finished` → `finishedq`
+- [x] `finished` → `finishedq`
 - [ ] `users` → `usersq` (comprobar que no falte ninguna opción actual)
 - [ ] `packagechooser@desktop` → `packagechooserq@desktop`
 - [ ] `packagechooser@bootloader` → `packagechooserq@bootloader`, al final:
