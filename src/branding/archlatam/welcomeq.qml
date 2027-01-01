@@ -17,6 +17,13 @@ Pagina {
         function onLocaleIndexChanged() { p.refrescar() }
     }
 
+    Image {
+        source: "welcome.png"
+        fillMode: Image.PreserveAspectFit
+        Layout.fillWidth: true
+        Layout.preferredHeight: 150
+    }
+
     // Requisitos que no se cumplen
     Repeater {
         model: config.unsatisfiedRequirements
